@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黃昏電車｜第一部曲</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           基礎字體與日系黃昏動畫美學設定
+           ===================================================================== */
+        :root {
+            --bg-rain: linear-gradient(160deg, #1e293b 0%, #334155 48%, #475569 100%);
+            --bg-twilight: linear-gradient(160deg, #27223e 0%, #5b3a58 42%, #c96f53 78%, #f3b574 100%);
+            --bg-theater: linear-gradient(160deg, #1a1625 0%, #382338 52%, #6d3b47 100%);
+            --bg-library: linear-gradient(160deg, #1d2432 0%, #2c3a47 50%, #4b4a43 100%);
+            --bg-bakery: linear-gradient(160deg, #3b2824 0%, #7d4834 48%, #d98b54 85%, #f5cfa0 100%);
+            --bg-everyday: linear-gradient(160deg, #172030 0%, #2b3a4d 55%, #4a5968 100%);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #1e293b;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 動態場景背景 */
+        #ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            transition: background 1.2s ease, filter 0.9s ease;
+            background: var(--bg-twilight);
+        }
+        #ambient-bg.bg-rain { background: var(--bg-rain); }
+        #ambient-bg.bg-twilight { background: var(--bg-twilight); }
+        #ambient-bg.bg-theater { background: var(--bg-theater); }
+        #ambient-bg.bg-library { background: var(--bg-library); }
+        #ambient-bg.bg-bakery { background: var(--bg-bakery); }
+        #ambient-bg.bg-everyday { background: var(--bg-everyday); }
+        #ambient-bg.dimmed { filter: brightness(0.32) saturate(0.6); }
+
+        /* 細微光暈與顆粒感 */
+        #ambient-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 80% 18%, rgba(255, 214, 153, 0.16), transparent 52%),
+                        radial-gradient(circle at 18% 82%, rgba(255, 166, 128, 0.12), transparent 50%);
+        }
+
+        /* 淡入上浮動畫 */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 蒸氣上升動畫 */
+        @keyframes steamRise {
+            0% { opacity: 0; transform: translateY(8px) scaleX(0.92); }
+            30% { opacity: 0.72; }
+            100% { opacity: 0; transform: translateY(-28px) scaleX(1.12); }
+        }
+        .steam-path {
+            opacity: 0;
+            animation: steamRise 2.4s ease-out infinite;
+        }
+        .steam-path-delay-1 { animation-delay: 0.55s; }
+        .steam-path-delay-2 { animation-delay: 1.15s; }
+
+        /* 可頌左右撕開過渡 */
+        .croissant-half {
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-box: fill-box;
+        }
+        .croissant-left { transform-origin: 85% 55%; }
+        .croissant-right { transform-origin: 15% 55%; }
+        .croissant-torn .croissant-left {
+            transform: translate(-18px, 6px) rotate(-13deg);
+        }
+        .croissant-torn .croissant-right {
+            transform: translate(18px, 6px) rotate(13deg);
+        }
+
+        /* 奶油氣孔內層淡入 */
+        .croissant-crumb-inner {
+            opacity: 0;
+            transition: opacity 0.45s ease 0.12s;
+        }
+        .croissant-torn .croissant-crumb-inner {
+            opacity: 1;
+        }
+
+        /* 金黃酥皮碎屑飄落 */
+        @keyframes crumbDrop {
+            0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.7); }
+            15% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 58px)) rotate(var(--rot, 140deg)) scale(1); }
+        }
+        .crumb-piece {
+            opacity: 0;
+        }
+        .croissant-torn .crumb-piece {
+            animation: crumbDrop 1.25s cubic-bezier(0.25, 0.65, 0.4, 1) forwards;
+            animation-delay: var(--delay, 0s);
+        }
+
+        /* 把沉重交給風：文字飄散動畫 */
+        @keyframes windScatter {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); filter: blur(0px); }
+            100% { opacity: 0; transform: translate(42px, -24px) scale(0.96); filter: blur(6px); }
+        }
+        .scatter-away {
+            animation: windScatter 1.3s ease-out forwards;
+        }
+
+        /* 紙張車票質感 */
+        .ticket-paper {
+            background: linear-gradient(145deg, #fdf8ee 0%, #f5ead6 100%);
+            color: #292524;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.45);
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 動態氛圍背景 -->
+    <div id="ambient-bg" class="bg-twilight"></div>
+    <div id="ambient-overlay"></div>
+
+    <!-- 頂部固定狀態列 -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-slate-950/55 border-b border-white/10">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <button id="btn-nav-home" type="button"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs sm:text-sm text-amber-100 transition-all cursor-pointer">
+                    🏠 返回主頁
+                </button>
+                <span id="top-chapter-label" class="hidden sm:inline-block text-xs text-amber-200/80 tracking-wider">
+                    黃昏電車 · 第一部曲
+                </span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-toggle-music" type="button"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs text-slate-100 transition-all cursor-pointer">
+                    🎵 音樂：關
+                </button>
+                <button id="btn-open-voice-modal" type="button"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs text-slate-100 transition-all cursor-pointer">
+                    🎙️ 語音包
+                </button>
+                <button id="btn-open-booklet" type="button"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs text-amber-100 transition-all cursor-pointer">
+                    🎫 車票手冊 <span id="booklet-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-400/25 text-amber-200 text-[11px]">0/5</span>
+                </button>
+                <button id="btn-open-extra" type="button"
+                    class="px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 active:scale-95 text-xs text-amber-100 border border-amber-300/30 transition-all cursor-pointer">
+                    ✍️ 專屬番外篇
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+
+        <!-- ===================================================================
+             畫面 1：封面主頁
+             =================================================================== -->
+        <section id="screen-home" class="space-y-8 animate-fade-up">
+            <div class="rounded-3xl bg-slate-950/45 backdrop-blur-md border border-white/15 p-6 sm:p-10 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between text-xs tracking-[0.22em] text-amber-200/80">
+                    <span>TWILIGHT TRAM · PART I</span>
+                    <span>17:42</span>
+                </div>
+                <div class="space-y-3">
+                    <h1 class="font-serif-tc text-3xl sm:text-5xl font-bold tracking-wide text-amber-50">
+                        黃昏電車
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-xl">
+                        下班後的通勤車廂裡，手錶指針停在 17:42。這班車沒有終點站，只停靠你平常會直接搭過去的地方。戴上耳機，順著直覺選就好。
+                    </p>
+                </div>
+
+                <!-- 章節快速入口（含進度狀態） -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <button id="btn-start-journey" type="button"
+                        class="sm:col-span-2 w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] text-slate-950 font-bold text-base sm:text-lg shadow-lg transition-all cursor-pointer">
+                        🚃 搭上黃昏電車（從序章開始）
+                    </button>
+                    <button id="btn-home-booklet" type="button"
+                        class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-sm text-amber-100 border border-white/10 transition-all cursor-pointer">
+                        🎫 查看心靈車票與旅程側寫
+                    </button>
+                    <button id="btn-home-extra" type="button"
+                        class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-sm text-amber-100 border border-white/10 transition-all cursor-pointer">
+                        ✍️ 寫給自己的黃昏番外篇
+                    </button>
+                </div>
+
+                <!-- 各站點跳轉列（方便測試與重溫） -->
+                <div class="pt-4 border-t border-white/10 space-y-2.5">
+                    <div class="text-xs text-slate-300/80">或直接前往指定站點：</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button data-jump-broadcast="prologue_open" class="jump-station-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-slate-200 border border-white/10 cursor-pointer">序章 · 傍晚車廂</button>
+                        <button data-jump-broadcast="stage1_open" class="jump-station-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-slate-200 border border-white/10 cursor-pointer">第一站 · 掌聲劇場</button>
+                        <button data-jump-broadcast="stage2_open" class="jump-station-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-slate-200 border border-white/10 cursor-pointer">第二站 · 高塔圖書館</button>
+                        <button data-jump-broadcast="stage3_open" class="jump-station-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-slate-200 border border-white/10 cursor-pointer">第三站 · 黃昏麵包店</button>
+                        <button data-jump-broadcast="final_open" class="jump-station-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-slate-200 border border-white/10 cursor-pointer">終點站 · 回到日常</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             畫面 2：車廂廣播字卡（日文原文＋繁體中文）
+             =================================================================== -->
+        <section id="screen-broadcast" class="hidden animate-fade-up">
+            <div class="rounded-3xl bg-slate-950/60 backdrop-blur-lg border border-amber-300/25 p-6 sm:p-10 shadow-2xl text-center space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span id="broadcast-tag">車廂廣播</span>
+                </div>
+                <div class="space-y-4 py-2">
+                    <p id="broadcast-ja" class="text-xs sm:text-sm text-amber-100/75 tracking-wider leading-relaxed"></p>
+                    <h2 id="broadcast-zh" class="font-serif-tc text-xl sm:text-2xl font-bold text-amber-50 leading-relaxed"></h2>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button id="btn-replay-broadcast" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs sm:text-sm text-slate-100 border border-white/15 transition-all cursor-pointer">
+                        🔊 重聽廣播
+                    </button>
+                    <button id="btn-enter-station" type="button"
+                        class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                        踏入這一站 ▸
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             畫面 3：劇情對話與觸覺微互動主舞台
+             =================================================================== -->
+        <section id="screen-story" class="hidden space-y-5 animate-fade-up">
+            <!-- 場景頂部資訊 -->
+            <div class="flex items-center justify-between px-1 text-xs text-amber-100/80">
+                <span id="story-scene-label" class="tracking-wider">黃昏電車</span>
+                <span id="story-clock-label" class="font-mono text-amber-200/90">17:42</span>
+            </div>
+
+            <!-- 觸覺微互動容器（依節點動態顯示） -->
+            <div id="micro-interaction-box" class="hidden rounded-3xl bg-slate-950/55 backdrop-blur-md border border-amber-300/25 p-5 sm:p-7 shadow-xl space-y-4">
+                <div class="text-center space-y-1">
+                    <div id="micro-title" class="font-serif-tc text-base sm:text-lg font-bold text-amber-100"></div>
+                    <p id="micro-hint" class="text-xs sm:text-sm text-slate-300"></p>
+                </div>
+                <div id="micro-stage" class="flex flex-col items-center justify-center min-h-[190px] sm:min-h-[220px]"></div>
+                <div id="micro-status" class="text-center text-xs text-amber-200/90 min-h-[1.25rem]"></div>
+            </div>
+
+            <!-- 對話卡片 -->
+            <div id="dialogue-card" class="rounded-3xl bg-slate-950/60 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5">
+                <div class="flex items-center gap-2.5">
+                    <span id="story-speaker-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/25">
+                        旁白
+                    </span>
+                </div>
+                <p id="story-text" class="text-base sm:text-lg text-slate-100 leading-loose whitespace-pre-line min-h-[4.5rem]"></p>
+
+                <!-- 選項區（純口語台詞，嚴禁心理提示小字） -->
+                <div id="story-choices" class="space-y-2.5 pt-2"></div>
+
+                <!-- 繼續按鈕 -->
+                <div id="story-continue-wrap" class="hidden pt-2 flex justify-end">
+                    <button id="btn-story-continue" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-amber-400/90 hover:bg-amber-300 active:scale-95 text-slate-950 font-semibold text-sm transition-all cursor-pointer">
+                        繼續 ▸
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             畫面 4：心靈車票（含隨筆即時回應＋終點站側寫卡片）
+             =================================================================== -->
+        <section id="screen-ticket" class="hidden animate-fade-up">
+            <div class="ticket-paper rounded-3xl p-6 sm:p-8 space-y-6 border border-amber-900/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-dashed border-stone-400/70">
+                    <div>
+                        <span id="ticket-number" class="text-xs font-mono tracking-widest text-amber-800 font-bold">TICKET #00</span>
+                        <h2 id="ticket-title" class="font-serif-tc text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5"></h2>
+                    </div>
+                    <span id="ticket-station-tag" class="px-3 py-1 rounded-full bg-amber-900/10 text-amber-900 text-xs font-semibold"></span>
+                </div>
+
+                <p id="ticket-desc" class="text-sm sm:text-base text-stone-700 leading-relaxed whitespace-pre-line"></p>
+
+                <!-- 玩家隨筆與小雨即時回應 -->
+                <div class="space-y-3 pt-2">
+                    <label for="ticket-note-input" class="block text-xs font-semibold text-stone-600">
+                        ✍️ 在車票背面記下一句剛剛閃過的念頭（選填）：
+                    </label>
+                    <textarea id="ticket-note-input" rows="2" placeholder="例如：今天其實有點累，但那塊可頌看起來蠻好吃的……"
+                        class="w-full rounded-2xl bg-white/80 border border-stone-300 px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50"></textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-xiao-reply" type="button"
+                            class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 active:scale-95 text-amber-100 text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                            🍊 聽聽小雨怎麼回應我
+                        </button>
+                    </div>
+                    <div id="xiao-instant-reply" class="hidden p-4 rounded-2xl bg-stone-900 text-amber-50 text-sm leading-relaxed border border-amber-400/30 animate-fade-up"></div>
+                </div>
+
+                <!-- 終點站專屬：黃昏旅程側寫卡片（僅 #04 顯示） -->
+                <div id="final-profile-card" class="hidden p-5 sm:p-6 rounded-2xl bg-stone-900 text-amber-50 border border-amber-400/35 space-y-3.5 shadow-xl animate-fade-up">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs tracking-[0.22em] text-amber-300 font-semibold">✦ 黃昏旅程側寫 · 車窗倒影</span>
+                        <button id="btn-copy-final-profile" type="button"
+                            class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-amber-100 text-xs transition-all cursor-pointer">
+                            📋 一鍵複製側寫
+                        </button>
+                    </div>
+                    <h3 id="final-profile-title" class="font-serif-tc text-xl sm:text-2xl font-bold text-amber-100"></h3>
+                    <p id="final-profile-body" class="text-sm sm:text-base text-slate-200 leading-loose whitespace-pre-line"></p>
+                    <div class="pt-3 border-t border-white/15 text-xs sm:text-sm text-amber-200/90 leading-relaxed">
+                        <span class="font-semibold text-amber-300">🍊 小雨附註：</span>
+                        <span id="final-profile-note"></span>
+                    </div>
+                </div>
+
+                <!-- 非終點站：前往下一站 -->
+                <div id="next-chapter-wrap" class="pt-2">
+                    <button id="btn-next-chapter" type="button"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.99] text-amber-100 font-bold text-sm sm:text-base shadow-md transition-all cursor-pointer">
+                        前往下一站 ▸
+                    </button>
+                </div>
+
+                <!-- 終點站：明確導覽按鈕 -->
+                <div id="final-ticket-actions" class="hidden pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button id="btn-final-home" type="button"
+                        class="py-3 px-4 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-amber-100 text-sm font-semibold transition-all cursor-pointer">
+                        🏠 返回主頁
+                    </button>
+                    <button id="btn-final-booklet" type="button"
+                        class="py-3 px-4 rounded-2xl bg-amber-800 hover:bg-amber-700 active:scale-95 text-amber-50 text-sm font-semibold transition-all cursor-pointer">
+                        🎫 打開車票手冊
+                    </button>
+                    <button id="btn-final-extra" type="button"
+                        class="py-3 px-4 rounded-2xl bg-orange-600 hover:bg-orange-500 active:scale-95 text-white text-sm font-semibold transition-all cursor-pointer">
+                        ✍️ 寫一篇專屬番外篇
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             畫面 5：心靈車票手冊（含旅程側寫解鎖＋兩段式清除重玩）
+             =================================================================== -->
+        <section id="screen-booklet" class="hidden animate-fade-up">
+            <div class="ticket-paper rounded-3xl p-6 sm:p-8 space-y-6 border border-amber-900/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-300">
+                    <div>
+                        <h2 class="font-serif-tc text-2xl font-bold text-stone-900">🎫 心靈車票手冊</h2>
+                        <p class="text-xs text-stone-600 mt-1">已點亮 <span id="booklet-lit-count" class="font-bold text-amber-800">0</span> / 5 站</p>
+                    </div>
+                    <span id="booklet-status-pill" class="px-3 py-1 rounded-full bg-amber-900/10 text-amber-900 text-xs font-semibold"></span>
+                </div>
+
+                <!-- 旅程側寫：車窗倒影 -->
+                <div class="p-5 rounded-2xl bg-amber-900/10 border border-amber-900/25 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-serif-tc text-lg sm:text-xl font-bold text-stone-900">
+                            🪞 旅程側寫：車窗倒影
+                        </h3>
+                        <span id="portrait-lock-label" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-800/10 text-stone-700">
+                            尚未浮現
+                        </span>
+                    </div>
+                    <div id="self-portrait-content" class="text-sm sm:text-base text-stone-800 leading-relaxed whitespace-pre-line"></div>
+                </div>
+
+                <!-- 五張車票列表 -->
+                <div id="booklet-ticket-list" class="space-y-3"></div>
+
+                <!-- 底部操作（含兩段式清除紀錄重玩） -->
+                <div class="pt-4 border-t border-stone-300 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-booklet-home" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-amber-100 text-sm font-medium cursor-pointer">
+                        🏠 返回主頁
+                    </button>
+                    <button id="btn-reset-progress" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-800 text-xs sm:text-sm font-semibold border border-rose-300 transition-all cursor-pointer">
+                        🗑️ 清除紀錄重玩
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             畫面 6：寫給自己的黃昏番外篇生成器
+             =================================================================== -->
+        <section id="screen-extra" class="hidden animate-fade-up">
+            <div class="rounded-3xl bg-slate-950/60 backdrop-blur-lg border border-amber-300/25 p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-[0.2em] text-amber-300">TWILIGHT EXTRA</span>
+                    <h2 class="font-serif-tc text-2xl sm:text-3xl font-bold text-amber-50">✍️ 寫給自己的黃昏番外篇</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        留幾個生活裡的小片段，電車會替你臨時加停一站，寫一段只屬於今晚的短篇。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="extra-name" class="text-xs text-amber-200/90">怎麼稱呼你</label>
+                        <input id="extra-name" type="text" placeholder="例如：阿宇、小潔"
+                            class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="extra-place" class="text-xs text-amber-200/90">最近想喘口氣的地方</label>
+                        <input id="extra-place" type="text" placeholder="例如：海邊堤防、巷口早餐店"
+                            class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    </div>
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label for="extra-heavy" class="text-xs text-amber-200/90">最近讓你覺得累、或有點無感的事</label>
+                        <input id="extra-heavy" type="text" placeholder="例如：回不完的群組訊息、一直趕進度"
+                            class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    </div>
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label for="extra-wish" class="text-xs text-amber-200/90">今晚只想隨口說一句的話（選填）</label>
+                        <input id="extra-wish" type="text" placeholder="例如：明天想晚一點再出門"
+                            class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    </div>
+                </div>
+
+                <button id="btn-generate-extra" type="button"
+                    class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    🚃 生成今晚的專屬番外篇
+                </button>
+
+                <!-- 生成結果 -->
+                <div id="extra-result-box" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-900/85 border border-amber-300/30 space-y-4 animate-fade-up">
+                    <div id="extra-story-text" class="text-sm sm:text-base text-slate-100 leading-loose whitespace-pre-line"></div>
+                    <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2.5">
+                        <button id="btn-wind-release" type="button"
+                            class="px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 active:scale-95 text-amber-200 text-xs sm:text-sm border border-amber-300/30 transition-all cursor-pointer">
+                            🌬️ 把沉重交給車窗外的風
+                        </button>
+                        <button id="btn-copy-extra" type="button"
+                            class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-slate-100 text-xs sm:text-sm transition-all cursor-pointer">
+                            📋 一鍵複製故事
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =======================================================================
+         彈窗：🎙️ 6 句可替換日文廣播語音包設定
+         ======================================================================= -->
+    <div id="modal-voice" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl bg-slate-900 border border-amber-300/30 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif-tc text-lg sm:text-xl font-bold text-amber-100">🎙️ 車廂日文廣播語音包</h3>
+                <button id="btn-close-voice-modal" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-slate-200 cursor-pointer">✕ 關閉</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                部署至 GitHub Pages 時，將 6 個 <code class="text-amber-200">.mp3</code> 放入 <code class="text-amber-200">./audio/</code> 資料夾即可自動載入。你也可以直接在下方選取本機音檔，透過「車廂擴音器濾鏡」即時試聽與替換；未載入時會自動退回瀏覽器日語語音。
+            </p>
+            <div id="voice-pack-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 輕量提示吐司（取代 alert） -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-amber-100 text-xs sm:text-sm border border-amber-300/35 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script>
+        /* =====================================================================
+           1. 音效與音樂引擎（Web Audio API：日系毛氈鋼琴＋暖弦、擴音器濾鏡、可頌酥皮咔滋聲）
+           ===================================================================== */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.bgmPlaying = false;
+                this.bgmTimer = null;
+                this.masterGain = null;
+                this.bgmGain = null;
+                this.chordIndex = 0;
+                this.customAudioBuffers = {};
+                this.customObjectUrls = {};
+                this.currentSource = null;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = 0.85;
+                    this.masterGain.connect(this.ctx.destination);
+
+                    this.bgmGain = this.ctx.createGain();
+                    this.bgmGain.gain.value = 0.24;
+                    this.bgmGain.connect(this.masterGain);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleBgm() {
+                this.ensureContext();
+                if (this.bgmPlaying) {
+                    this.stopBgm();
+                } else {
+                    this.startBgm();
+                }
+                return this.bgmPlaying;
+            }
+
+            startBgm() {
+                this.ensureContext();
+                if (this.bgmPlaying) return;
+                this.bgmPlaying = true;
+                this.playNextChord();
+                this.bgmTimer = setInterval(() => this.playNextChord(), 3600);
+            }
+
+            stopBgm() {
+                this.bgmPlaying = false;
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+
+            // 暫時壓低背景配樂（例如舞台靜默或廣播時）
+            setBgmDim(isDim) {
+                if (!this.ctx || !this.bgmGain) return;
+                const target = isDim ? 0.04 : 0.24;
+                this.bgmGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.bgmGain.gain.linearRampToValueAtTime(target, this.ctx.currentTime + 0.6);
+            }
+
+            // 日系動畫風毛氈鋼琴＋暖弦長音和弦進行
+            playNextChord() {
+                if (!this.ctx || !this.bgmPlaying) return;
+                const chords = [
+                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+                    [220.00, 261.63, 329.63, 392.00], // Am7
+                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                    [196.00, 246.94, 293.66, 392.00]  // G6
+                ];
+                const notes = chords[this.chordIndex % chords.length];
+                this.chordIndex++;
+                const now = this.ctx.currentTime;
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const filter = this.ctx.createBiquadFilter();
+
+                    osc.type = idx === 0 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1150, now);
+
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+                    gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.14 + 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.14 + 3.3);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.bgmGain);
+
+                    osc.start(now + idx * 0.14);
+                    osc.stop(now + idx * 0.14 + 3.4);
+                });
+            }
+
+            playClick() {
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + 0.065);
+            }
+
+            playChime() {
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99].forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + i * 0.12);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.12);
+                    gain.gain.linearRampToValueAtTime(0.09, now + i * 0.12 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.12 + 0.9);
+                    osc.connect(gain);
+                    gain.connect(this.masterGain);
+                    osc.start(now + i * 0.12);
+                    osc.stop(now + i * 0.12 + 0.95);
+                });
+            }
+
+            // 第三站：清脆的「咔滋／酥皮裂開」合成音效
+            playCroissantCrunch() {
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const duration = 0.28;
+                const sampleRate = this.ctx.sampleRate;
+                const buffer = this.ctx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+                const data = buffer.getChannelData(0);
+
+                // 產生帶微細顆粒斷裂感的高頻噪聲
+                for (let i = 0; i < data.length; i++) {
+                    const t = i / sampleRate;
+                    const env = Math.exp(-t * 14) * (0.65 + 0.35 * Math.sin(t * 210));
+                    const crackle = (Math.random() > 0.72) ? (Math.random() * 2 - 1) : (Math.random() * 0.6 - 0.3);
+                    data[i] = crackle * env;
+                }
+
+                const src = this.ctx.createBufferSource();
+                src.buffer = buffer;
+
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = 'bandpass';
+                hp.frequency.setValueAtTime(2800, now);
+                hp.Q.setValueAtTime(1.1, now);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.45, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                src.connect(hp);
+                hp.connect(gain);
+                gain.connect(this.masterGain);
+                src.start(now);
+            }
+
+            // 第二站：倒熱水輕柔水聲
+            playPourWater() {
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const duration = 0.45;
+                const buffer = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * duration), this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    const t = i / this.ctx.sampleRate;
+                    data[i] = (Math.random() * 2 - 1) * Math.sin((t / duration) * Math.PI) * 0.35;
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buffer;
+                const bp = this.ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(900, now);
+                bp.frequency.linearRampToValueAtTime(1450, now + duration);
+                bp.Q.value = 2.0;
+                const gain = this.ctx.createGain();
+                gain.gain.value = 0.25;
+                src.connect(bp);
+                bp.connect(gain);
+                gain.connect(this.masterGain);
+                src.start(now);
+            }
+
+            // 載入本機 MP3 語音檔
+            async loadLocalVoice(key, file) {
+                this.ensureContext();
+                const arrayBuffer = await file.arrayBuffer();
+                const audioBuffer = await this.ctx.decodeAudioData(arrayBuffer);
+                this.customAudioBuffers[key] = audioBuffer;
+                if (this.customObjectUrls[key]) URL.revokeObjectURL(this.customObjectUrls[key]);
+                this.customObjectUrls[key] = URL.createObjectURL(file);
+            }
+
+            // 播放廣播（優先自訂 MP3 透過車廂擴音器 Bandpass Filter；否則退回瀏覽器日語合成）
+            async playBroadcast(key, jaText, defaultPath) {
+                this.ensureContext();
+                this.stopBroadcast();
+
+                // 1) 若已載入本機 MP3 buffer
+                if (this.customAudioBuffers[key]) {
+                    this.playBufferWithPaFilter(this.customAudioBuffers[key]);
+                    return;
+                }
+
+                // 2) 嘗試讀取同目錄 ./audio/*.mp3（部署於 GitHub Pages 時自動生效）
+                if (defaultPath && location.protocol.startsWith('http')) {
+                    try {
+                        const res = await fetch(defaultPath);
+                        if (res.ok) {
+                            const arr = await res.arrayBuffer();
+                            const buf = await this.ctx.decodeAudioData(arr);
+                            this.customAudioBuffers[key] = buf;
+                            this.playBufferWithPaFilter(buf);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                // 3) 平滑退回瀏覽器日文語音合成
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(jaText);
+                    utter.lang = 'ja-JP';
+                    utter.rate = 0.92;
+                    utter.pitch = 1.02;
+                    const voices = window.speechSynthesis.getVoices();
+                    const jpVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ja'));
+                    if (jpVoice) utter.voice = jpVoice;
+                    window.speechSynthesis.speak(utter);
+                }
+            }
+
+            playBufferWithPaFilter(audioBuffer) {
+                const now = this.ctx.currentTime;
+                const src = this.ctx.createBufferSource();
+                src.buffer = audioBuffer;
+
+                // 車廂擴音器濾鏡（Bandpass 350Hz - 3200Hz）
+                const bp = this.ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(1450, now);
+                bp.Q.setValueAtTime(0.85, now);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.95, now);
+
+                src.connect(bp);
+                bp.connect(gain);
+                gain.connect(this.masterGain);
+                src.start(now);
+                this.currentSource = src;
+            }
+
+            stopBroadcast() {
+                if (this.currentSource) {
+                    try { this.currentSource.stop(); } catch (e) {}
+                    this.currentSource = null;
+                }
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+        }
+
+        const soundEngine = new SoundEngine();
+
+        /* =====================================================================
+           2. 六句定稿日文廣播與車廂廣播字卡設定
+           ===================================================================== */
+        const BROADCASTS = {
+            prologue_open: {
+                key: 'prologue_open',
+                file: './audio/01_prologue_open.mp3',
+                tag: '序章 · 車廂廣播',
+                chapterTitle: '黃昏電車 · 序章',
+                bg: 'bg-rain',
+                ja: 'まもなく、夕暮れ電車が発車します。お急ぎの方は、そのままお座りください。',
+                zh: '「黃昏電車即將發車。趕時間的人，就這樣坐著也沒關係。」',
+                btnLabel: '踏入序章 ▸',
+                action: { type: 'node', target: 's1' }
+            },
+            prologue_next: {
+                key: 'prologue_next',
+                file: './audio/02_prologue_next.mp3',
+                tag: '序章轉場 · 下一站廣播',
+                chapterTitle: '黃昏電車 · 前往第一站',
+                bg: 'bg-twilight',
+                ja: '次は、拍手劇場、拍手劇場です。お忘れ物のないようご注意ください。',
+                zh: '「下一站，掌聲劇場。請留意隨身物品。」',
+                btnLabel: '領取序章車票 ▸',
+                action: { type: 'ticket', target: '00' }
+            },
+            stage1_open: {
+                key: 'stage1_open',
+                file: './audio/03_stage1_open.mp3',
+                tag: '第一站 · 車廂廣播',
+                chapterTitle: '第一站 · 掌聲劇場',
+                bg: 'bg-theater',
+                ja: '拍手劇場に到着しました。足元にご注意ください。',
+                zh: '「掌聲劇場到了。請留意腳步。」',
+                btnLabel: '踏入掌聲劇場 ▸',
+                action: { type: 'node', target: 't1' }
+            },
+            stage2_open: {
+                key: 'stage2_open',
+                file: './audio/04_stage2_open.mp3',
+                tag: '第二站 · 車廂廣播',
+                chapterTitle: '第二站 · 高塔圖書館',
+                bg: 'bg-library',
+                ja: '高塔図書館に到着しました。静かな時間をお過ごしください。',
+                zh: '「高塔圖書館到了。請享受安靜的時光。」',
+                btnLabel: '踏入高塔圖書館 ▸',
+                action: { type: 'node', target: 'l1' }
+            },
+            stage3_open: {
+                key: 'stage3_open',
+                file: './audio/05_stage3_open.mp3',
+                tag: '第三站 · 車廂廣播',
+                chapterTitle: '第三站 · 黃昏麵包店',
+                bg: 'bg-bakery',
+                ja: '夕暮れベーカリーに到着しました。焼きたての香りがします。',
+                zh: '「黃昏麵包店到了。空氣裡有剛出爐的香氣。」',
+                btnLabel: '踏入黃昏麵包店 ▸',
+                action: { type: 'node', target: 'b1' }
+            },
+            final_open: {
+                key: 'final_open',
+                file: './audio/06_final_open.mp3',
+                tag: '終點站 · 車廂廣播',
+                chapterTitle: '終點站 · 回到日常',
+                bg: 'bg-everyday',
+                ja: '終点、日常駅に到着します。お忘れ物のないよう、気をつけてお帰りください。',
+                zh: '「終點站，日常站即將抵達。請留意隨身物品，回家路上小心。」',
+                btnLabel: '進入終點站 ▸',
+                action: { type: 'node', target: 'f1' }
+            }
+        };
+
+        const BROADCAST_ORDER = ['prologue_open', 'prologue_next', 'stage1_open', 'stage2_open', 'stage3_open', 'final_open'];
+
+        /* =====================================================================
+           3. 六組無 AI 感本地旅程側寫（3 維度主副排列：care / guard / still）
+           ===================================================================== */
+        const JOURNEY_PROFILES = {
+            care_guard: {
+                title: '《把杯子倒滿，自己站遠半步》',
+                body: '車廂冷氣太強的時候，你通常第一個去調風口。誰的茶快涼了、誰的話卡在喉頭接不下去，你一眼就抓得到，手也動得比腦子快。場面很快又熱起來了，你才把背往後抵回門板，留半格窗戶給自己吹風。你把別人的空隙都補齊了。輪到自己的時候，卻習慣把袋子拉鍊拉到最頂。',
+                note: '「下次水壺先放著吧，涼了就涼了。」'
+            },
+            care_still: {
+                title: '《不急著開口的鄰座》',
+                body: '遇到場面突然安靜下來，你不會急著拿笑話去填。你只是把水杯推過去半截，或者低頭看自己的鞋尖，讓那段卡住的時間慢慢晃過去。你沒打算把誰修好，也沒想給標準答案。這年頭肯陪著坐完一班慢車、不催人下車的人不多。只是肩膀偶爾還是會壓得有點沉。',
+                note: '「你今天聽得很久，待會下車記得甩甩手。」'
+            },
+            guard_care: {
+                title: '《盯著鞋帶看的人》',
+                body: '你不太喜歡直接盯著人的眼睛問「還好嗎」。你先看見的是對方沒綁好的鞋帶、發抖的指節，還有車窗外斜切進來的那截夕陽。嘴上講著無關緊要的閒話，手卻已經順勢把尷尬擋在門外。別人以為你冷，其實你只是把在乎折得很小，塞進口袋最裡面，免得拿出來太重。',
+                note: '「不用講得多好聽，你剛才遞可頌的時候手蠻穩的。」'
+            },
+            guard_still: {
+                title: '《靠窗最後一排的單人座》',
+                body: '手機螢幕調暗兩格，耳機線繞好，你在車廂裡總能精準找到最不會蹭到人的角落。不是討厭誰，只是太吵的地方待久了，腦袋會像老舊日光燈管一樣嗡嗡作響。你習慣等人群散了再起身，等風過了再說話。把邊界畫清楚沒有錯。偶爾把窗戶推開一指寬，透半口氣就好。',
+                note: '「這班車人少，你想坐到哪一站都行。」'
+            },
+            still_care: {
+                title: '《可頌撕開的聲音》',
+                body: '你對「非得解決什麼」這件事，好像比以前鬆了一點。燈光暗下來的時候，你沒有急著找開關；可頌剛出爐的時候，你真的只專心吃那口酥皮。你讓自己卡在原地幾分鐘，也沒有因此掉下去。身邊的人跟著你待著，呼吸不知不覺就慢了半拍。原來什麼都不做，也是一種撐住。',
+                note: '「剛才那塊可頌，你吃得比我還香。」'
+            },
+            still_guard: {
+                title: '《順路買盒滷味回家》',
+                body: '這趟車繞了一大圈，你沒打算帶回什麼大道理。車門打開前，你先看了一眼站名，把沒回的訊息壓回鎖定畫面，順手摩挲了一下口袋裡的零錢。天黑了，肚子餓了，有些事明天再說。你把力氣省下來，只留給真正要走的路。不用把所有事都想清楚，今晚能睡著就算贏。',
+                note: '「記得多拿一包酸菜，下次傍晚見。」'
+            }
+        };
+
+        /* =====================================================================
+           4. 五張心靈車票定義
+           ===================================================================== */
+        const TICKET_META = {
+            '00': {
+                id: '00',
+                title: '沒有終點站的傍晚',
+                station: '序章 · 傍晚車廂',
+                desc: '手錶指針停在 17:42。你沒有急著找下一班轉乘車，只是先讓肩膀垂下來半吋，看了一會兒車窗外的橘紅雲海。',
+                nextLabel: '前往第一站：掌聲劇場 ▸',
+                nextBroadcast: 'stage1_open'
+            },
+            '01': {
+                id: '01',
+                title: '掌聲停下來的三秒',
+                station: '第一站 · 掌聲劇場',
+                desc: '音控台故障、舞台暗下來的那幾秒，沒有人急著拍手圓場。原來安靜沒有想像中那麼刺耳，只要有人還在台下坐著。',
+                nextLabel: '前往第二站：高塔圖書館 ▸',
+                nextBroadcast: 'stage2_open'
+            },
+            '02': {
+                id: '02',
+                title: '沒有標準答案的茶杯',
+                station: '第二站 · 高塔圖書館',
+                desc: '以前以為永遠不會迷路的人，也會對著舊筆記本發呆。把熱水倒滿半杯，霧氣升起來的時候，沒答案也沒那麼嚇人了。',
+                nextLabel: '前往第三站：黃昏麵包店 ▸',
+                nextBroadcast: 'stage3_open'
+            },
+            '03': {
+                id: '03',
+                title: '剛出爐的彎月可頌',
+                station: '第三站 · 黃昏麵包店',
+                desc: '把溫熱的可頌從中撕成兩半，金黃酥皮碎屑掉在紙袋邊。不用趕路、不用解決任何事，光吃一口熱麵包就已經夠了。',
+                nextLabel: '前往終點站：回到日常 ▸',
+                nextBroadcast: 'final_open'
+            },
+            '04': {
+                id: '04',
+                title: '17:43 的通勤車廂',
+                station: '終點站 · 回到日常',
+                desc: '手錶重新走動，手機螢幕再度亮起。明天的事都還在原地，但口袋裡多了一張微溫的紙票。',
+                nextLabel: null,
+                nextBroadcast: null
+            }
+        };
+        const TICKET_ORDER = ['00', '01', '02', '03', '04'];
+
+        /* =====================================================================
+           5. 五章劇本節點（台灣日常口語、三拍呼吸節奏、零提示小字）
+           ===================================================================== */
+        const STORY_NODES = {
+            /* --- 序章 --- */
+            s1: {
+                scene: '序章 · 雨後通勤車廂',
+                speaker: '旁白',
+                bg: 'bg-rain',
+                clock: '17:42',
+                text: '玻璃窗蒙了一層白霧。車廂冷氣吹得脖子發涼，你低頭看手錶，秒針卡在 17:42 沒動。',
+                micro: 'fog_window',
+                next: 's2'
+            },
+            s2: {
+                scene: '黃昏電車 · 暮色雲海',
+                speaker: '小雨',
+                bg: 'bg-twilight',
+                clock: '17:42',
+                text: '「欸，對面的。你坐下來之後，手一直扣著背包拉鍊沒放開耶。剛剛下班嗎？」',
+                choices: [
+                    { key: 'A', choiceSlot: 'c1', dim: 'guard', label: '「嗯，大家這個時間不都差不多。」', next: 's2_A' },
+                    { key: 'B', choiceSlot: 'c1', dim: 'care',  label: '「抱歉，我臉色看起來很差嗎？」', next: 's2_B' },
+                    { key: 'C', choiceSlot: 'c1', dim: 'still', label: '「剛下班，老實說現在有點放空。」', next: 's2_C' }
+                ]
+            },
+            s2_A: {
+                scene: '黃昏電車 · 暮色雲海',
+                speaker: '小雨',
+                text: '「也是啦，這時間上車的人，肩膀都硬得跟鐵桿一樣。」她往窗外偏了偏頭，橘紅光斜切過她的外套袖口。',
+                next: 's3'
+            },
+            s2_B: {
+                scene: '黃昏電車 · 暮色雲海',
+                speaker: '小雨',
+                text: '「沒有啦，別緊張。只是看你抓著拉鍊不放，好像隨時準備跳車一樣。」她笑了一聲，往後靠回椅背。',
+                next: 's3'
+            },
+            s2_C: {
+                scene: '黃昏電車 · 暮色雲海',
+                speaker: '小雨',
+                text: '「放空剛好啊。這班車本來就不是拿來想事情的。」車廂輕晃了一下，頭頂拉環叩地撞出細響。',
+                next: 's3'
+            },
+            s3: {
+                scene: '黃昏電車 · 靠站前',
+                speaker: '小雨',
+                text: '「這班車只停你平常會直接搭過去的地方。快靠站了，要下去走走嗎？」',
+                choices: [
+                    { key: 'A', choiceSlot: 'c2', dim: 'guard', label: '「這條路線怪怪的，先看怎麼回去。」', next: 's3_end' },
+                    { key: 'B', choiceSlot: 'c2', dim: 'still', label: '「反正手錶都停了，下去看看也好。」', next: 's3_end' }
+                ]
+            },
+            s3_end: {
+                scene: '黃昏電車 · 減速進站',
+                speaker: '旁白',
+                text: '剎車氣閥漏出半口白氣。車廂天花板的喇叭滋滋響了兩聲，廣播響了起來。',
+                nextBroadcast: 'prologue_next'
+            },
+
+            /* --- 第一站：掌聲劇場 --- */
+            t1: {
+                scene: '第一站 · 掌聲劇場',
+                speaker: '旁白',
+                bg: 'bg-theater',
+                clock: '17:42',
+                text: '劇場裡沒開冷氣以外的聲音，只有聚光燈烤著木地板的味道。台上的阿亮剛念完最後一句台詞，胸口還在起伏。',
+                next: 't2'
+            },
+            t2: {
+                scene: '掌聲劇場 · 排練空檔',
+                speaker: '阿亮',
+                text: '他看見有人進來，立刻停下動作，一手抓著麥克風架盯著你。\n「欸，你們剛進來有看到最後那段吧？老實講，剛才那段還行嗎？」',
+                choices: [
+                    { key: 'A', choiceSlot: 't_c1', dim: 'guard', label: '「燈光有點晃，我剛剛差點沒看清你的表情。」', next: 't2_res' },
+                    { key: 'B', choiceSlot: 't_c1', dim: 'care',  label: '「你剛才最後那句念很快，是不是有點急著收尾？」', next: 't2_res' },
+                    { key: 'C', choiceSlot: 't_c1', dim: 'still', label: '「我其實剛坐下來，還不太確定這齣戲前面在演什麼。」', next: 't2_res' }
+                ]
+            },
+            t2_res: {
+                scene: '掌聲劇場 · 音響故障',
+                speaker: '旁白',
+                text: '他剛想回嘴，音控台突然啪地一聲斷電。原本循環播放的罐頭掌聲瞬間切斷，頂燈全暗。',
+                micro: 'hold_silence',
+                next: 't4'
+            },
+            t4: {
+                scene: '掌聲劇場 · 靜下來的舞台',
+                speaker: '阿亮',
+                text: '過了那幾秒，他沒有再拍音控台，只是垂著頭對你們低聲發火：\n「看什麼看？是機器壞掉又不是我忘詞……安靜成這樣很煩耶，你們幹嘛一直盯著我！」\n他垂在身側的右手正控制不住地發抖。',
+                choices: [
+                    { key: 'A', choiceSlot: 't_c2', dim: 'care',  label: '「先喝口水吧，你手一直在抖。」', next: 't4_res' },
+                    { key: 'B', choiceSlot: 't_c2', dim: 'guard', label: '「這邊冷氣好強，要不要先去走廊吹個風？」', next: 't4_res' },
+                    { key: 'C', choiceSlot: 't_c2', dim: 'still', label: '「我懂突然安靜下來很尷尬，但我們可以先不急著想對錯。」', next: 't4_res' }
+                ]
+            },
+            t4_res: {
+                scene: '掌聲劇場 · 退場',
+                speaker: '旁白',
+                text: '阿亮愣了半拍，沒再說話，把麥克風輕輕放回架上，自己走回後台陰影裡。',
+                next: 't6'
+            },
+            t6: {
+                scene: '劇場門外 · 走廊',
+                speaker: '小雨',
+                text: '走廊上風不大。小雨靠著牆，順手理了理外套帽子。\n「剛剛裡面好悶喔。你站在台下的時候，心裡在想什麼？」',
+                choices: [
+                    { key: 'A', choiceSlot: 't_c3', dim: 'guard', label: '「他的鞋子鞋帶一直沒綁好，我剛一直盯著看。」', next: 't6_end' },
+                    { key: 'B', choiceSlot: 't_c3', dim: 'still', label: '「剛才那陣安靜有點久，但好像也沒有真的怎樣。」', next: 't6_end' }
+                ]
+            },
+            t6_end: {
+                scene: '劇場門外 · 走廊',
+                speaker: '小雨',
+                text: '「走吧，車快來了。」她遞給你一張微微捲角的紙票。',
+                nextTicket: '01'
+            },
+
+            /* --- 第二站：高塔圖書館 --- */
+            l1: {
+                scene: '第二站 · 高塔圖書館',
+                speaker: '旁白',
+                bg: 'bg-library',
+                clock: '17:42',
+                text: '長桌盡頭亮著一盞小檯燈。以前總能把所有題目講得頭頭是道的陳老師，正對著一本翻舊的筆記本發呆。',
+                next: 'l2'
+            },
+            l2: {
+                scene: '高塔圖書館 · 舊筆記',
+                speaker: '陳老師',
+                text: '他摘下老花眼鏡揉了揉鼻樑，把筆記本合上。\n「悟，好久不見。我剛在翻以前寫的東西，越看越好笑——其實這幾年，我自己也常常不知道下一步該往哪裡走。」',
+                choices: [
+                    { key: 'A', choiceSlot: 'l_c1', dim: 'guard', label: '「這間圖書館的冷氣聲好大，你平常常坐在這裡喔？」', next: 'l3' },
+                    { key: 'B', choiceSlot: 'l_c1', dim: 'care',  label: '「我以前一直以為老師你都想得很清楚耶。」', next: 'l3' },
+                    { key: 'C', choiceSlot: 'l_c1', dim: 'still', label: '「原來你也會這樣喔……那你卡住的時候通常怎麼辦？」', next: 'l3' }
+                ]
+            },
+            l3: {
+                scene: '高塔圖書館 · 添熱水',
+                speaker: '旁白',
+                text: '他手邊的馬克杯只剩杯底一點茶渣，旁邊放著一壺還溫熱的開水。',
+                micro: 'pour_tea',
+                next: 'l4'
+            },
+            l4: {
+                scene: '高塔圖書館 · 沒有標準答案',
+                speaker: '陳老師',
+                text: '熱氣慢慢飄起來，茶香散在木桌之間。\n「謝謝你啊，悟。抱歉，今天大概沒辦法給你什麼標準答案了。」他把小提燈往你這邊推了半吋。',
+                choices: [
+                    { key: 'A', choiceSlot: 'l_c2', dim: 'guard', label: '「沒關係啦，我也只是路過來借個安靜。」', next: 'l4_end' },
+                    { key: 'B', choiceSlot: 'l_c2', dim: 'care',  label: '「你這壺茶快涼了，要不要我幫你加熱水？」', next: 'l4_end' },
+                    { key: 'C', choiceSlot: 'l_c2', dim: 'still', label: '「突然覺得不知道答案好像也沒有想像中恐怖。」', next: 'l4_end' }
+                ]
+            },
+            l4_end: {
+                scene: '高塔圖書館 · 告別',
+                speaker: '旁白',
+                text: '陳老師點點頭，重新戴上眼鏡。離開圖書館前，你在桌角收起了第二張紙票。',
+                nextTicket: '02'
+            },
+
+            /* --- 第三站：黃昏麵包店（升級彎月可頌微互動） --- */
+            b1: {
+                scene: '第三站 · 黃昏麵包店',
+                speaker: '小雨',
+                bg: 'bg-bakery',
+                clock: '17:42',
+                text: '騎樓下飄著濃濃的發酵奶油香。小雨從牛皮紙袋裡拿出一個剛出爐、烤得金黃微彎的可頌遞到你面前。\n「還燙手喔，幫我從中間撕成兩半吧。」',
+                micro: 'tear_croissant',
+                next: 'b2'
+            },
+            b2: {
+                scene: '黃昏麵包店 · 屋簷下',
+                speaker: '小雨',
+                text: '你們並肩坐在店門口的木頭長椅上。她咬下一口剛撕開的可頌，含糊地問：\n「不用趕路、也不用想下一件事，光坐著吃可頌，你覺得如何？」',
+                choices: [
+                    { key: 'A', choiceSlot: 'b_c1', dim: 'guard', label: '「這個酥皮蠻脆的，裡面奶油味好重喔。」', next: 'b3' },
+                    { key: 'B', choiceSlot: 'b_c1', dim: 'care',  label: '「有點不習慣，總覺得手上少拿了一個東西。」', next: 'b3' },
+                    { key: 'C', choiceSlot: 'b_c1', dim: 'still', label: '「說不上來，就是覺得腳不用一直往前衝還不錯。」', next: 'b3' }
+                ]
+            },
+            b3: {
+                scene: '黃昏麵包店 · 暮色漸暗',
+                speaker: '旁白',
+                text: '街燈啪地亮了起來。遠處傳來電車進站的平交道叮噹聲。',
+                next: 'b4'
+            },
+            b4: {
+                scene: '黃昏麵包店 · 回車廂前',
+                speaker: '小雨',
+                text: '小雨拍掉手上的酥皮碎屑，站起來伸了個懶腰。\n「天黑了，該回車上了。回去之前，有什麼想順手記下來的嗎？」',
+                choices: [
+                    { key: 'A', choiceSlot: 'b_c2', dim: 'care',  label: '「下次如果還有機會，想帶一杯熱的無糖茶過來。」', next: 'b4_end' },
+                    { key: 'B', choiceSlot: 'b_c2', dim: 'guard', label: '「我剛剛終於記得把手機調成靜音了。」', next: 'b4_end' },
+                    { key: 'C', choiceSlot: 'b_c2', dim: 'still', label: '「其實什麼都沒解決，但今晚好像可以好好睡一覺。」', next: 'b4_end' }
+                ]
+            },
+            b4_end: {
+                scene: '黃昏麵包店 · 紙袋餘溫',
+                speaker: '旁白',
+                text: '牛皮紙袋裡還留著一點奶油香氣。你把第三張車票折進外套口袋。',
+                nextTicket: '03'
+            },
+
+            /* --- 終點站：回到日常 --- */
+            f1: {
+                scene: '終點站 · 17:42 車門邊',
+                speaker: '旁白',
+                bg: 'bg-everyday',
+                clock: '17:42',
+                text: '車廂外的雲海慢慢退回高架橋與公寓陽台。小雨站在車門邊的扶手旁，沒有跟著你往外走。',
+                next: 'f2'
+            },
+            f2: {
+                scene: '終點站 · 車門邊的道別',
+                speaker: '小雨',
+                text: '「我就搭到這裡囉。外面那個有點累的世界，接下來換你自己走回去了。」\n她把兩手插進外套口袋，歪著頭看你：「怎麼，突然不知道要說什麼了？」',
+                choices: [
+                    { key: 'A', choiceSlot: 'f_c0', dim: 'still', label: '「我們以後……還會再搭到這班車嗎？」', next: 'f2_farewell' },
+                    { key: 'B', choiceSlot: 'f_c0', dim: 'care',  label: '「謝謝你今天的可頌跟這段路。」', next: 'f2_farewell' },
+                    { key: 'C', choiceSlot: 'f_c0', dim: 'guard', label: '「老實說，還不太想回去面對明天。」', next: 'f2_farewell' }
+                ]
+            },
+            f2_farewell: {
+                scene: '終點站 · 車窗微光',
+                speaker: '小雨',
+                text: '「哪天傍晚覺得快撐不住的時候，記得看一眼手錶。」她朝車窗外抬了抬下巴。',
+                micro: 'window_farewell',
+                next: 'f3'
+            },
+            f3: {
+                scene: '原本的車廂 · 訊號恢復',
+                speaker: '旁白',
+                clock: '17:43',
+                text: '手錶秒針咔嗒一聲跳向 17:43。你站回熟悉的通勤車廂，口袋裡的手機震了兩下，工作群組跳出一則新訊息，螢幕冷白的光映在掌心。',
+                choices: [
+                    { key: 'A', choiceSlot: 'f_c1', dim: 'still', label: '先看完站名再決定要不要點開。', next: 'f5' },
+                    { key: 'B', choiceSlot: 'f_c1', dim: 'guard', label: '順手把螢幕亮度調暗一點。', next: 'f5' },
+                    { key: 'C', choiceSlot: 'f_c1', dim: 'care',  label: '回個「收到，明天處理」就先收起來。', next: 'f5' }
+                ]
+            },
+            f5: {
+                scene: '原本的車廂 · 車窗倒影',
+                speaker: '旁白',
+                clock: '17:43',
+                text: '明天的事、沒說完的遺憾都還在原地。看著車窗裡的自己，你心裡浮起一個念頭：',
+                choices: [
+                    { key: 'A', choiceSlot: 'f_c2', dim: 'guard', isFinalTieBreaker: true, label: '「回家順便買盒滷味好了。」', next: 'f5_end' },
+                    { key: 'B', choiceSlot: 'f_c2', dim: 'still', isFinalTieBreaker: true, label: '「今天好像也沒有那麼需要把所有事都想清楚。」', next: 'f5_end' },
+                    { key: 'C', choiceSlot: 'f_c2', dim: 'care',  isFinalTieBreaker: true, label: '「明天進辦公室前，先幫自己買杯熱美式吧。」', next: 'f5_end' }
+                ]
+            },
+            f5_end: {
+                scene: '原本的車廂 · 到站',
+                speaker: '旁白',
+                text: '車門滑開，晚風吹進車廂。你握緊口袋裡的最後一張車票，跨步走上月台。',
+                nextTicket: '04'
+            }
+        };
+
+        /* =====================================================================
+           6. 遊戲狀態與本地儲存（3 維度隱藏計分＋防重複累加）
+           ===================================================================== */
+        let playerChoices = { c1: null, c2: null, t_c1: null, t_c2: null, t_c3: null, l_c1: null, l_c2: null, b_c1: null, b_c2: null, f_c0: null, f_c1: null, f_c2: null };
+        let choiceDimMap = {};
+        let dims = { care: 0, guard: 0, still: 0 };
+        let lastFinalDim = null;
+        let collectedTickets = {
+            '00': { collected: false, note: '', reply: '' },
+            '01': { collected: false, note: '', reply: '' },
+            '02': { collected: false, note: '', reply: '' },
+            '03': { collected: false, note: '', reply: '' },
+            '04': { collected: false, note: '', reply: '' }
+        };
+
+        let currentBroadcastKey = null;
+        let currentNodeId = null;
+        let currentTicketId = null;
+        let resetConfirmPending = false;
+
+        function recalculateDims() {
+            dims = { care: 0, guard: 0, still: 0 };
+            Object.values(choiceDimMap).forEach(d => {
+                if (d === 'care' || d === 'guard' || d === 'still') {
+                    dims[d] += 1;
+                }
+            });
+        }
+
+        function resolveJourneyProfile() {
+            const tieOrder = { still: 3, care: 2, guard: 1 };
+            const sorted = ['care', 'guard', 'still'].sort((a, b) => {
+                if (dims[b] !== dims[a]) return dims[b] - dims[a];
+                if (lastFinalDim === a) return -1;
+                if (lastFinalDim === b) return 1;
+                return tieOrder[b] - tieOrder[a];
+            });
+            const key = `${sorted[0]}_${sorted[1]}`;
+            return { key, ...JOURNEY_PROFILES[key] };
+        }
+
+        function getCollectedCount() {
+            return TICKET_ORDER.filter(id => collectedTickets[id].collected).length;
+        }
+
+        function updateCountBadges() {
+            document.getElementById('booklet-count-badge').textContent = `${getCollectedCount()}/5`;
+        }
+
+        function saveProgress() {
+            try {
+                recalculateDims();
+                localStorage.setItem('twilight_tram_v7', JSON.stringify({
+                    playerChoices, choiceDimMap, dims, lastFinalDim, collectedTickets
+                }));
+            } catch (e) {}
+            updateCountBadges();
+        }
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem('twilight_tram_v7');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.playerChoices) Object.assign(playerChoices, parsed.playerChoices);
+                    if (parsed.choiceDimMap) choiceDimMap = { ...parsed.choiceDimMap };
+                    if (parsed.lastFinalDim) lastFinalDim = parsed.lastFinalDim;
+                    if (parsed.collectedTickets) {
+                        TICKET_ORDER.forEach(id => {
+                            if (parsed.collectedTickets[id]) {
+                                collectedTickets[id] = { ...collectedTickets[id], ...parsed.collectedTickets[id] };
+                            }
+                        });
+                    }
+                    recalculateDims();
+                }
+            } catch (e) {}
+            updateCountBadges();
+        }
+
+        /* =====================================================================
+           7. DOM 工具與畫面切換
+           ===================================================================== */
+        const screens = {
+            home: document.getElementById('screen-home'),
+            broadcast: document.getElementById('screen-broadcast'),
+            story: document.getElementById('screen-story'),
+            ticket: document.getElementById('screen-ticket'),
+            booklet: document.getElementById('screen-booklet'),
+            extra: document.getElementById('screen-extra')
+        };
+
+        function showScreen(name) {
+            Object.entries(screens).forEach(([k, el]) => {
+                el.classList.toggle('hidden', k !== name);
+            });
+            document.getElementById('ambient-bg').classList.remove('dimmed');
+            soundEngine.setBgmDim(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setBg(bgClass) {
+            const bg = document.getElementById('ambient-bg');
+            bg.className = bgClass || 'bg-twilight';
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.remove('opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2400);
+        }
+
+        function copyTextFallback(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* =====================================================================
+           8. 廣播字卡與劇情節點渲染
+           ===================================================================== */
+        function openBroadcast(key) {
+            const b = BROADCASTS[key];
+            if (!b) return;
+            currentBroadcastKey = key;
+            setBg(b.bg);
+            document.getElementById('top-chapter-label').textContent = b.chapterTitle;
+            document.getElementById('broadcast-tag').textContent = b.tag;
+            document.getElementById('broadcast-ja').textContent = b.ja;
+            document.getElementById('broadcast-zh').textContent = b.zh;
+            document.getElementById('btn-enter-station').textContent = b.btnLabel;
+            showScreen('broadcast');
+            soundEngine.playBroadcast(b.key, b.ja, b.file);
+        }
+
+        function renderNode(nodeId) {
+            const node = STORY_NODES[nodeId];
+            if (!node) return;
+            currentNodeId = nodeId;
+            if (node.bg) setBg(node.bg);
+            document.getElementById('story-scene-label').textContent = node.scene || '黃昏電車';
+            if (node.clock) document.getElementById('story-clock-label').textContent = node.clock;
+            document.getElementById('story-speaker-badge').textContent = node.speaker || '旁白';
+            document.getElementById('story-text').textContent = node.text;
+
+            const choicesEl = document.getElementById('story-choices');
+            const continueWrap = document.getElementById('story-continue-wrap');
+            const microBox = document.getElementById('micro-interaction-box');
+
+            choicesEl.innerHTML = '';
+            continueWrap.classList.add('hidden');
+            microBox.classList.add('hidden');
+            document.getElementById('ambient-bg').classList.remove('dimmed');
+            soundEngine.setBgmDim(false);
+
+            showScreen('story');
+
+            // 若有觸覺微互動，先完成互動再解鎖「繼續」
+            if (node.micro) {
+                mountMicroInteraction(node.micro, () => {
+                    continueWrap.classList.remove('hidden');
+                });
+                return;
+            }
+
+            if (node.choices && node.choices.length) {
+                node.choices.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-4 sm:px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-amber-400/20 active:scale-[0.99] border border-white/15 hover:border-amber-300/45 text-sm sm:text-base text-slate-100 transition-all cursor-pointer';
+                    btn.textContent = c.label;
+                    btn.addEventListener('click', () => {
+                        soundEngine.playClick();
+                        if (c.choiceSlot) {
+                            playerChoices[c.choiceSlot] = c.key;
+                            if (c.dim) choiceDimMap[c.choiceSlot] = c.dim;
+                            if (c.isFinalTieBreaker && c.dim) lastFinalDim = c.dim;
+                            saveProgress();
+                        }
+                        renderNode(c.next);
+                    });
+                    choicesEl.appendChild(btn);
+                });
+            } else {
+                continueWrap.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('btn-story-continue').addEventListener('click', () => {
+            soundEngine.playClick();
+            const node = STORY_NODES[currentNodeId];
+            if (!node) return;
+            if (node.next) {
+                renderNode(node.next);
+            } else if (node.nextBroadcast) {
+                openBroadcast(node.nextBroadcast);
+            } else if (node.nextTicket) {
+                openTicket(node.nextTicket);
+            }
+        });
+
+        /* =====================================================================
+           9. 五站無壓力觸覺微互動（重點升級：第三站彎月多層酥皮可頌 SVG）
+           ===================================================================== */
+        function mountMicroInteraction(type, onComplete) {
+            const box = document.getElementById('micro-interaction-box');
+            const titleEl = document.getElementById('micro-title');
+            const hintEl = document.getElementById('micro-hint');
+            const stageEl = document.getElementById('micro-stage');
+            const statusEl = document.getElementById('micro-status');
+
+            box.classList.remove('hidden');
+            stageEl.innerHTML = '';
+            statusEl.textContent = '';
+
+            /* --- 序章：抹開起霧車窗 --- */
+            if (type === 'fog_window') {
+                titleEl.textContent = '🌫️ 抹開起霧的車窗';
+                hintEl.textContent = '用手指或滑鼠在玻璃上來回滑動，擦開一層霧氣';
+                const wrap = document.createElement('div');
+                wrap.className = 'relative w-full max-w-sm h-44 rounded-2xl overflow-hidden border border-white/20 shadow-inner select-none touch-none';
+                wrap.style.background = 'linear-gradient(180deg, #3b264d 0%, #c96f53 60%, #f5c37f 100%)';
+                wrap.innerHTML = `
+                    <div class="absolute inset-0 flex items-end justify-center pb-4 pointer-events-none">
+                        <span class="text-xs tracking-widest text-amber-50/90 bg-slate-950/35 px-3 py-1 rounded-full">橘紅色的暮色雲海正緩緩流過</span>
+                    </div>
+                    <canvas id="fog-canvas" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
+                `;
+                stageEl.appendChild(wrap);
+
+                const canvas = wrap.querySelector('#fog-canvas');
+                const rect = wrap.getBoundingClientRect();
+                canvas.width = Math.max(280, Math.floor(rect.width));
+                canvas.height = Math.max(176, Math.floor(rect.height));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                let strokes = 0;
+                let done = false;
+                let drawing = false;
+
+                function wipe(clientX, clientY) {
+                    const r = canvas.getBoundingClientRect();
+                    const x = (clientX - r.left) * (canvas.width / r.width);
+                    const y = (clientY - r.top) * (canvas.height / r.height);
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 26, 0, Math.PI * 2);
+                    ctx.fill();
+                    strokes++;
+                    if (!done && strokes > 16) {
+                        done = true;
+                        soundEngine.playChime();
+                        statusEl.textContent = '✦ 霧氣散開，窗外是一整片橘紅雲海';
+                        onComplete();
+                    }
+                }
+
+                canvas.addEventListener('pointerdown', e => { drawing = true; wipe(e.clientX, e.clientY); });
+                canvas.addEventListener('pointermove', e => { if (drawing) wipe(e.clientX, e.clientY); });
+                window.addEventListener('pointerup', () => { drawing = false; }, { once: false });
+            }
+
+            /* --- 第一站：長按 3 秒陪著安靜（聲光同步暗下） --- */
+            else if (type === 'hold_silence') {
+                titleEl.textContent = '🕯️ 陪著安靜三秒';
+                hintEl.textContent = '先不急著拍手或說話，按住下方按鈕 3 秒鐘';
+                document.getElementById('ambient-bg').classList.add('dimmed');
+                soundEngine.setBgmDim(true);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'relative w-36 h-36 rounded-full bg-slate-900/90 border-2 border-amber-300/40 text-amber-100 text-sm font-medium flex flex-col items-center justify-center gap-1 select-none touch-none active:scale-95 transition-transform cursor-pointer';
+                btn.innerHTML = `<span id="hold-sec">按住</span><span class="text-[11px] text-amber-200/70">陪著安靜</span>`;
+                stageEl.appendChild(btn);
+
+                let timer = null;
+                let elapsed = 0;
+                let done = false;
+
+                const startHold = (e) => {
+                    e.preventDefault();
+                    if (done) return;
+                    elapsed = 0;
+                    timer = setInterval(() => {
+                        elapsed += 100;
+                        const remain = Math.max(0, (3000 - elapsed) / 1000).toFixed(1);
+                        btn.querySelector('#hold-sec').textContent = `${remain}s`;
+                        if (elapsed >= 3000) {
+                            clearInterval(timer);
+                            done = true;
+                            btn.querySelector('#hold-sec').textContent = '✦';
+                            document.getElementById('ambient-bg').classList.remove('dimmed');
+                            soundEngine.setBgmDim(false);
+                            soundEngine.playChime();
+                            statusEl.textContent = '✦ 安靜了三秒，沒有人被催促';
+                            onComplete();
+                        }
+                    }, 100);
+                };
+                const cancelHold = () => {
+                    if (done) return;
+                    if (timer) clearInterval(timer);
+                    btn.querySelector('#hold-sec').textContent = '按住';
+                };
+
+                btn.addEventListener('pointerdown', startHold);
+                btn.addEventListener('pointerup', cancelHold);
+                btn.addEventListener('pointerleave', cancelHold);
+                btn.addEventListener('pointercancel', cancelHold);
+            }
+
+            /* --- 第二站：替陳老師添熱水 --- */
+            else if (type === 'pour_tea') {
+                titleEl.textContent = '🍵 替陳老師添熱水';
+                hintEl.textContent = '輕點茶杯 3 次，把快涼掉的茶慢慢倒滿';
+                let pours = 0;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'p-4 rounded-2xl hover:bg-white/5 active:scale-95 transition-all cursor-pointer';
+                btn.innerHTML = `
+                    <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
+                        <path id="tea-steam-1" class="steam-path hidden" d="M52 38 Q48 26 54 16" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+                        <path id="tea-steam-2" class="steam-path steam-path-delay-1 hidden" d="M70 34 Q74 22 68 12" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+                        <path id="tea-steam-3" class="steam-path steam-path-delay-2 hidden" d="M88 38 Q84 26 90 16" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="34" y="48" width="66" height="68" rx="14" fill="#292524" stroke="#d6d3d1" stroke-width="3"/>
+                        <clipPath id="cup-clip"><rect x="37" y="51" width="60" height="62" rx="11"/></clipPath>
+                        <rect id="tea-level" x="37" y="102" width="60" height="62" fill="#b45309" clip-path="url(#cup-clip)" style="transition: y 0.45s ease;"/>
+                        <path d="M100 62 C118 62 118 96 100 96" stroke="#d6d3d1" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                `;
+                stageEl.appendChild(btn);
+
+                btn.addEventListener('click', () => {
+                    if (pours >= 3) return;
+                    pours++;
+                    soundEngine.playPourWater();
+                    const levels = [102, 86, 70, 58];
+                    btn.querySelector('#tea-level').setAttribute('y', levels[pours]);
+                    statusEl.textContent = pours < 3 ? `熱水倒進杯裡了（${pours} / 3）` : '✦ 熱氣慢慢升了起來';
+                    if (pours === 3) {
+                        btn.querySelector('#tea-steam-1').classList.remove('hidden');
+                        btn.querySelector('#tea-steam-2').classList.remove('hidden');
+                        btn.querySelector('#tea-steam-3').classList.remove('hidden');
+                        soundEngine.playChime();
+                        onComplete();
+                    }
+                });
+            }
+
+            /* --- 第三站：全新升級「彎月形多層酥皮可頌」SVG 撕開微互動 --- */
+            else if (type === 'tear_croissant') {
+                titleEl.textContent = '🥐 輕點撕開剛出爐的可頌';
+                hintEl.textContent = '點擊或輕觸彎月可頌，聽見酥皮裂開的聲音';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'croissant-interactive-btn';
+                btn.setAttribute('aria-label', '輕點撕開可頌');
+                btn.className = 'relative p-2 rounded-3xl hover:bg-white/5 active:scale-[0.98] transition-all cursor-pointer focus:outline-none';
+                btn.innerHTML = `
+                    <svg id="croissant-svg" width="280" height="190" viewBox="0 0 280 190" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                        <defs>
+                            <!-- 金黃焦糖烘烤酥皮漸層 -->
+                            <linearGradient id="crustMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f5c77a"/>
+                                <stop offset="48%" stop-color="#d9893b"/>
+                                <stop offset="85%" stop-color="#b86220"/>
+                                <stop offset="100%" stop-color="#8c4514"/>
+                            </linearGradient>
+                            <linearGradient id="crustHighlight" x1="15%" y1="0%" x2="85%" y2="100%">
+                                <stop offset="0%" stop-color="#fae0a8"/>
+                                <stop offset="50%" stop-color="#e59c4a"/>
+                                <stop offset="100%" stop-color="#a8561b"/>
+                            </linearGradient>
+                            <linearGradient id="crustDarkFold" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#c9752b"/>
+                                <stop offset="100%" stop-color="#7c3a10"/>
+                            </linearGradient>
+                            <!-- 溫熱奶油麵包內層漸層 -->
+                            <linearGradient id="crumbWarm" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fff4d9"/>
+                                <stop offset="55%" stop-color="#f9e8c3"/>
+                                <stop offset="100%" stop-color="#e7c68b"/>
+                            </linearGradient>
+                            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+                                <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#2a1205" flood-opacity="0.48"/>
+                            </filter>
+                        </defs>
+
+                        <!-- 撕開後從中軸升起的淡白溫熱蒸氣 -->
+                        <g id="croissant-steam" class="hidden">
+                            <path class="steam-path" d="M126 78 Q120 56 128 38" stroke="#fff7ed" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                            <path class="steam-path steam-path-delay-1" d="M140 72 Q146 48 138 26" stroke="#fff7ed" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                            <path class="steam-path steam-path-delay-2" d="M154 78 Q160 56 152 38" stroke="#fff7ed" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- 底部柔和投影 -->
+                        <ellipse cx="140" cy="148" rx="92" ry="12" fill="#1a0b04" fill-opacity="0.32"/>
+
+                        <!-- 左半邊彎月可頌（多層交錯疊壓摺紋＋微彎尖角） -->
+                        <g class="croissant-half croissant-left" filter="url(#softShadow)">
+                            <!-- 撕開後露出的左側溫熱奶油氣孔內層 -->
+                            <g class="croissant-crumb-inner">
+                                <path d="M138 62 C148 72 150 112 138 124 C128 124 126 108 126 93 C126 76 128 62 138 62 Z" fill="url(#crumbWarm)" stroke="#c9752b" stroke-width="1.4"/>
+                                <ellipse cx="136" cy="80" rx="2.6" ry="3.8" fill="#dfb774" opacity="0.75"/>
+                                <ellipse cx="141" cy="94" rx="2.1" ry="4.4" fill="#d9ad65" opacity="0.7"/>
+                                <ellipse cx="134" cy="108" rx="3.1" ry="2.4" fill="#dfb774" opacity="0.75"/>
+                                <circle cx="142" cy="112" r="1.6" fill="#c9974c" opacity="0.65"/>
+                            </g>
+
+                            <!-- 左尖角（第 1 層） -->
+                            <path d="M40 132 C34 126 42 108 58 98 C66 106 66 122 58 134 C50 138 43 136 40 132 Z" fill="url(#crustDarkFold)" stroke="#8c4514" stroke-width="1.3"/>
+                            <!-- 左側中段（第 2 層） -->
+                            <path d="M56 130 C52 104 68 82 88 74 C96 86 94 114 82 132 C72 136 62 135 56 130 Z" fill="url(#crustMain)" stroke="#8c4514" stroke-width="1.4"/>
+                            <!-- 左側厚實摺層（第 3 層） -->
+                            <path d="M78 130 C76 96 92 68 116 62 C124 78 122 114 110 130 C98 135 86 134 78 130 Z" fill="url(#crustHighlight)" stroke="#8c4514" stroke-width="1.5"/>
+                            <!-- 左側中央飽滿隆起（第 4 層） -->
+                            <path d="M106 129 C104 90 116 60 139 58 C142 78 142 110 139 127 C126 132 115 132 106 129 Z" fill="url(#crustMain)" stroke="#8c4514" stroke-width="1.6"/>
+                            <!-- 左側烘烤焦邊與高光點 -->
+                            <path d="M62 108 C67 96 76 86 84 82" stroke="#fbe6b7" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M88 94 C94 80 104 71 114 69" stroke="#fbe6b7" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+                            <path d="M116 84 C121 73 128 66 136 65" stroke="#fff0cc" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+                            <circle cx="98" cy="108" r="1.4" fill="#fae0a8" opacity="0.8"/>
+                            <circle cx="122" cy="96" r="1.6" fill="#fae0a8" opacity="0.8"/>
+                        </g>
+
+                        <!-- 右半邊彎月可頌（多層交錯疊壓摺紋＋微彎尖角） -->
+                        <g class="croissant-half croissant-right" filter="url(#softShadow)">
+                            <!-- 撕開後露出的右側溫熱奶油氣孔內層 -->
+                            <g class="croissant-crumb-inner">
+                                <path d="M142 62 C132 72 130 112 142 124 C152 124 154 108 154 93 C154 76 152 62 142 62 Z" fill="url(#crumbWarm)" stroke="#c9752b" stroke-width="1.4"/>
+                                <ellipse cx="144" cy="82" rx="2.5" ry="4" fill="#dfb774" opacity="0.75"/>
+                                <ellipse cx="139" cy="98" rx="2.2" ry="3.8" fill="#d9ad65" opacity="0.7"/>
+                                <ellipse cx="146" cy="110" rx="2.8" ry="2.2" fill="#dfb774" opacity="0.75"/>
+                            </g>
+
+                            <!-- 右尖角（第 7 層） -->
+                            <path d="M240 132 C246 126 238 108 222 98 C214 106 214 122 222 134 C230 138 237 136 240 132 Z" fill="url(#crustDarkFold)" stroke="#8c4514" stroke-width="1.3"/>
+                            <!-- 右側中段（第 6 層） -->
+                            <path d="M224 130 C228 104 212 82 192 74 C184 86 186 114 198 132 C208 136 218 135 224 130 Z" fill="url(#crustMain)" stroke="#8c4514" stroke-width="1.4"/>
+                            <!-- 右側厚實摺層（第 5 層） -->
+                            <path d="M202 130 C204 96 188 68 164 62 C156 78 158 114 170 130 C182 135 194 134 202 130 Z" fill="url(#crustHighlight)" stroke="#8c4514" stroke-width="1.5"/>
+                            <!-- 右側中央飽滿隆起（與左半交錯） -->
+                            <path d="M174 129 C176 90 164 60 141 58 C138 78 138 110 141 127 C154 132 165 132 174 129 Z" fill="url(#crustMain)" stroke="#8c4514" stroke-width="1.6"/>
+                            <!-- 右側烘烤焦邊與高光點 -->
+                            <path d="M218 108 C213 96 204 86 196 82" stroke="#fbe6b7" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M192 94 C186 80 176 71 166 69" stroke="#fbe6b7" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+                            <path d="M164 84 C159 73 152 66 144 65" stroke="#fff0cc" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+                            <circle cx="182" cy="106" r="1.4" fill="#fae0a8" opacity="0.8"/>
+                            <circle cx="158" cy="98" r="1.6" fill="#fae0a8" opacity="0.8"/>
+                        </g>
+
+                        <!-- 撕開瞬間飄落的 7 粒微小金黃酥皮碎屑 -->
+                        <g id="croissant-crumbs">
+                            <polygon class="crumb-piece" points="134,116 139,118 136,122" fill="#f5c77a" style="--dx:-18px; --dy:52px; --rot:-120deg; --delay:0.04s;"/>
+                            <polygon class="crumb-piece" points="142,118 147,116 146,121" fill="#d9893b" style="--dx:14px; --dy:58px; --rot:150deg; --delay:0.08s;"/>
+                            <circle class="crumb-piece" cx="138" cy="122" r="2.2" fill="#fae0a8" style="--dx:-6px; --dy:64px; --rot:90deg; --delay:0.02s;"/>
+                            <polygon class="crumb-piece" points="146,112 151,115 147,118" fill="#c9752b" style="--dx:26px; --dy:48px; --rot:190deg; --delay:0.12s;"/>
+                            <circle class="crumb-piece" cx="131" cy="112" r="1.8" fill="#e59c4a" style="--dx:-26px; --dy:46px; --rot:-160deg; --delay:0.1s;"/>
+                            <polygon class="crumb-piece" points="139,108 143,111 138,113" fill="#f5c77a" style="--dx:4px; --dy:60px; --rot:110deg; --delay:0.15s;"/>
+                            <circle class="crumb-piece" cx="144" cy="124" r="1.6" fill="#f9e8c3" style="--dx:18px; --dy:54px; --rot:80deg; --delay:0.06s;"/>
+                        </g>
+                    </svg>
+                `;
+                stageEl.appendChild(btn);
+
+                let torn = false;
+                btn.addEventListener('click', () => {
+                    if (torn) return;
+                    torn = true;
+                    soundEngine.playCroissantCrunch();
+                    btn.querySelector('#croissant-svg').classList.add('croissant-torn');
+                    btn.querySelector('#croissant-steam').classList.remove('hidden');
+                    statusEl.textContent = '✦ 咔滋一聲，溫熱的奶油香氣從裂縫散了出來';
+                    onComplete();
+                });
+            }
+
+            /* --- 終點站：輕觸車窗微光向小雨道別 --- */
+            else if (type === 'window_farewell') {
+                titleEl.textContent = '✨ 輕觸車窗上的黃昏微光';
+                hintEl.textContent = '點一下車窗，送這班黃昏電車最後一程';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-32 h-32 rounded-full bg-gradient-to-br from-amber-300/35 to-orange-500/25 border border-amber-200/50 shadow-[0_0_35px_rgba(251,191,36,0.35)] flex items-center justify-center text-amber-100 text-sm font-medium active:scale-95 transition-all cursor-pointer';
+                btn.textContent = '下次見';
+                stageEl.appendChild(btn);
+
+                let done = false;
+                btn.addEventListener('click', () => {
+                    if (done) return;
+                    done = true;
+                    soundEngine.playChime();
+                    btn.classList.add('opacity-40', 'scale-110');
+                    btn.textContent = '17:43';
+                    statusEl.textContent = '✦ 車窗微光慢慢退進夜色，手錶重新開始走動';
+                    onComplete();
+                });
+            }
+        }
+
+        /* =====================================================================
+           10. 心靈車票、小雨即時回應、車票手冊與番外篇
+           ===================================================================== */
+        function generateXiaoReply(ticketId, note) {
+            const trimmed = (note || '').trim();
+            if (!trimmed) {
+                return '「什麼都不寫也沒關係啊，有些事留在心裡剛剛好。」';
+            }
+            if (/累|倦|睡|煩|忙/.test(trimmed)) {
+                return `「聽起來真的撐得有點久了。你剛剛寫的『${trimmed.slice(0, 18)}』，今晚先放旁邊吧，回去洗個熱水澡。」`;
+            }
+            if (/麵包|可頌|吃|茶|餓/.test(trimmed)) {
+                return `「哈哈，肚子餓的時候確實什麼都先別想。下次搭車前記得先買點熱的。」`;
+            }
+            return `「我收到了。你記下來的這句『${trimmed.slice(0, 20)}』，就夾在這張車票背面吧。」`;
+        }
+
+        function openTicket(ticketId) {
+            const meta = TICKET_META[ticketId];
+            if (!meta) return;
+            currentTicketId = ticketId;
+
+            document.getElementById('ticket-number').textContent = `TICKET #${meta.id}`;
+            document.getElementById('ticket-title').textContent = meta.title;
+            document.getElementById('ticket-station-tag').textContent = meta.station;
+            document.getElementById('ticket-desc').textContent = meta.desc;
+
+            const noteInput = document.getElementById('ticket-note-input');
+            const replyBox = document.getElementById('xiao-instant-reply');
+            noteInput.value = collectedTickets[ticketId].note || '';
+            if (collectedTickets[ticketId].reply) {
+                replyBox.textContent = collectedTickets[ticketId].reply;
+                replyBox.classList.remove('hidden');
+            } else {
+                replyBox.classList.add('hidden');
+            }
+
+            const nextWrap = document.getElementById('next-chapter-wrap');
+            const finalActions = document.getElementById('final-ticket-actions');
+            const finalProfileCard = document.getElementById('final-profile-card');
+
+            if (meta.nextLabel) {
+                nextWrap.classList.remove('hidden');
+                finalActions.classList.add('hidden');
+                finalProfileCard.classList.add('hidden');
+                document.getElementById('btn-next-chapter').textContent = meta.nextLabel;
+            } else {
+                nextWrap.classList.add('hidden');
+                finalActions.classList.remove('hidden');
+                const profile = resolveJourneyProfile();
+                document.getElementById('final-profile-title').textContent = profile.title;
+                document.getElementById('final-profile-body').textContent = profile.body;
+                document.getElementById('final-profile-note').textContent = profile.note;
+                finalProfileCard.classList.remove('hidden');
+            }
+
+            collectedTickets[ticketId].collected = true;
+            saveProgress();
+            showScreen('ticket');
+            if (ticketId === '04') {
+                showToast('✦ 終點站抵達！你的黃昏旅程側寫已浮現');
+            }
+        }
+
+        function renderBooklet() {
+            const count = getCollectedCount();
+            const unlocked = collectedTickets['04'].collected;
+            document.getElementById('booklet-lit-count').textContent = String(count);
+            document.getElementById('booklet-status-pill').textContent = count === 5 ? '✦ 五站全數點亮' : `尚差 ${5 - count} 站`;
+            document.getElementById('portrait-lock-label').textContent = unlocked ? '✦ 已浮現旅程側寫' : `進度 ${count} / 5`;
+
+            const portraitEl = document.getElementById('self-portrait-content');
+            if (unlocked) {
+                const p = resolveJourneyProfile();
+                portraitEl.textContent = `${p.title}\n\n${p.body}\n\n🍊 小雨附註：${p.note}`;
+            } else {
+                portraitEl.textContent = `走完五站並抵達終點站，車窗倒影才會慢慢浮現。（目前已點亮 ${count} / 5 站）`;
+            }
+
+            const listEl = document.getElementById('booklet-ticket-list');
+            listEl.innerHTML = '';
+            TICKET_ORDER.forEach(id => {
+                const meta = TICKET_META[id];
+                const st = collectedTickets[id];
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border ${st.collected ? 'bg-white/75 border-amber-900/20' : 'bg-stone-200/50 border-stone-300/70 opacity-65'}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-serif-tc font-bold text-stone-900 text-sm sm:text-base">#${id} ${meta.title}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full ${st.collected ? 'bg-amber-800/15 text-amber-900' : 'bg-stone-300 text-stone-600'}">
+                            ${st.collected ? '已收藏' : '未抵達'}
+                        </span>
+                    </div>
+                    ${st.note ? `<p class="text-xs text-stone-600 mt-2">隨筆：${st.note}</p>` : ''}
+                `;
+                listEl.appendChild(card);
+            });
+
+            resetConfirmPending = false;
+            document.getElementById('btn-reset-progress').textContent = '🗑️ 清除紀錄重玩';
+            showScreen('booklet');
+        }
+
+        function renderVoiceModal() {
+            const list = document.getElementById('voice-pack-list');
+            list.innerHTML = '';
+            BROADCAST_ORDER.forEach((key, idx) => {
+                const b = BROADCASTS[key];
+                const hasCustom = Boolean(soundEngine.customAudioBuffers[key]);
+                const row = document.createElement('div');
+                row.className = 'p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2';
+                row.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-amber-200">${idx + 1}. ${b.tag}</span>
+                        <code class="text-[11px] text-slate-400">${b.file}</code>
+                    </div>
+                    <p class="text-xs text-slate-300">${b.ja}</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <label class="px-3 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 text-xs cursor-pointer">
+                            📂 選取 MP3 替換
+                            <input type="file" accept="audio/*" class="hidden voice-file-input" data-key="${key}">
+                        </label>
+                        <button type="button" class="btn-test-voice px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 text-xs cursor-pointer" data-key="${key}">
+                            🔊 試聽${hasCustom ? '（已載入 MP3）' : '（預設語音）'}
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            list.querySelectorAll('.voice-file-input').forEach(input => {
+                input.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    const key = e.target.dataset.key;
+                    if (!file) return;
+                    try {
+                        await soundEngine.loadLocalVoice(key, file);
+                        showToast(`已載入 ${file.name}（套用車廂擴音器濾鏡）`);
+                        renderVoiceModal();
+                    } catch (err) {
+                        showToast('音檔讀取失敗，請確認格式為 MP3 / WAV');
+                    }
+                });
+            });
+
+            list.querySelectorAll('.btn-test-voice').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const b = BROADCASTS[btn.dataset.key];
+                    soundEngine.playBroadcast(b.key, b.ja, b.file);
+                });
+            });
+        }
+
+        /* =====================================================================
+           11. 事件綁定
+           ===================================================================== */
+        document.getElementById('btn-nav-home').addEventListener('click', () => {
+            soundEngine.playClick();
+            soundEngine.stopBroadcast();
+            setBg('bg-twilight');
+            showScreen('home');
+        });
+        document.getElementById('btn-toggle-music').addEventListener('click', () => {
+            const on = soundEngine.toggleBgm();
+            document.getElementById('btn-toggle-music').textContent = on ? '🎵 音樂：開' : '🎵 音樂：關';
+        });
+        document.getElementById('btn-open-voice-modal').addEventListener('click', () => {
+            soundEngine.playClick();
+            renderVoiceModal();
+            document.getElementById('modal-voice').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-voice-modal').addEventListener('click', () => {
+            document.getElementById('modal-voice').classList.add('hidden');
+        });
+        document.getElementById('btn-open-booklet').addEventListener('click', () => { soundEngine.playClick(); renderBooklet(); });
+        document.getElementById('btn-home-booklet').addEventListener('click', () => { soundEngine.playClick(); renderBooklet(); });
+        document.getElementById('btn-final-booklet').addEventListener('click', () => { soundEngine.playClick(); renderBooklet(); });
+        document.getElementById('btn-booklet-home').addEventListener('click', () => { soundEngine.playClick(); setBg('bg-twilight'); showScreen('home'); });
+        document.getElementById('btn-final-home').addEventListener('click', () => { soundEngine.playClick(); setBg('bg-twilight'); showScreen('home'); });
+
+        document.getElementById('btn-open-extra').addEventListener('click', () => { soundEngine.playClick(); showScreen('extra'); });
+        document.getElementById('btn-home-extra').addEventListener('click', () => { soundEngine.playClick(); showScreen('extra'); });
+        document.getElementById('btn-final-extra').addEventListener('click', () => { soundEngine.playClick(); showScreen('extra'); });
+
+        document.getElementById('btn-start-journey').addEventListener('click', () => {
+            soundEngine.playClick();
+            if (!soundEngine.bgmPlaying) {
+                soundEngine.startBgm();
+                document.getElementById('btn-toggle-music').textContent = '🎵 音樂：開';
+            }
+            openBroadcast('prologue_open');
+        });
+
+        document.querySelectorAll('.jump-station-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                soundEngine.playClick();
+                openBroadcast(btn.dataset.jumpBroadcast);
+            });
+        });
+
+        document.getElementById('btn-replay-broadcast').addEventListener('click', () => {
+            const b = BROADCASTS[currentBroadcastKey];
+            if (b) soundEngine.playBroadcast(b.key, b.ja, b.file);
+        });
+
+        document.getElementById('btn-enter-station').addEventListener('click', () => {
+            soundEngine.playClick();
+            soundEngine.stopBroadcast();
+            const b = BROADCASTS[currentBroadcastKey];
+            if (!b) return;
+            if (b.action.type === 'node') renderNode(b.action.target);
+            else if (b.action.type === 'ticket') openTicket(b.action.target);
+        });
+
+        document.getElementById('btn-xiao-reply').addEventListener('click', () => {
+            soundEngine.playClick();
+            const note = document.getElementById('ticket-note-input').value;
+            const reply = generateXiaoReply(currentTicketId, note);
+            collectedTickets[currentTicketId].note = note;
+            collectedTickets[currentTicketId].reply = reply;
+            saveProgress();
+            const box = document.getElementById('xiao-instant-reply');
+            box.textContent = reply;
+            box.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-next-chapter').addEventListener('click', () => {
+            soundEngine.playClick();
+            const meta = TICKET_META[currentTicketId];
+            if (meta && meta.nextBroadcast) openBroadcast(meta.nextBroadcast);
+        });
+
+        document.getElementById('btn-copy-final-profile').addEventListener('click', () => {
+            soundEngine.playClick();
+            const p = resolveJourneyProfile();
+            copyTextFallback(`【黃昏電車｜旅程側寫】\n${p.title}\n\n${p.body}\n\n🍊 小雨附註：${p.note}`, '已複製你的黃昏旅程側寫！');
+        });
+
+        document.getElementById('btn-reset-progress').addEventListener('click', () => {
+            soundEngine.playClick();
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                document.getElementById('btn-reset-progress').textContent = '⚠️ 再點一次確認清除';
+                return;
+            }
+            playerChoices = { c1: null, c2: null, t_c1: null, t_c2: null, t_c3: null, l_c1: null, l_c2: null, b_c1: null, b_c2: null, f_c0: null, f_c1: null, f_c2: null };
+            choiceDimMap = {};
+            dims = { care: 0, guard: 0, still: 0 };
+            lastFinalDim = null;
+            TICKET_ORDER.forEach(id => { collectedTickets[id] = { collected: false, note: '', reply: '' }; });
+            try { localStorage.removeItem('twilight_tram_v7'); } catch (e) {}
+            updateCountBadges();
+            renderBooklet();
+            showToast('已清除所有紀錄，可以重新搭上黃昏電車');
+        });
+
+        document.getElementById('btn-generate-extra').addEventListener('click', () => {
+            soundEngine.playClick();
+            const name = document.getElementById('extra-name').value.trim() || '你';
+            const place = document.getElementById('extra-place').value.trim() || '安靜的河堤邊';
+            const heavy = document.getElementById('extra-heavy').value.trim() || '一直趕不完的代辦事項';
+            const wish = document.getElementById('extra-wish').value.trim();
+
+            const count = getCollectedCount();
+            const echo = collectedTickets['04'].collected
+                ? `車窗上還留著「${resolveJourneyProfile().title}」的倒影，口袋裡的紙票帶著一點體溫。`
+                : `車廂裡人不多，窗外的橘紅光斜切在鐵桿上。`;
+
+            const story = [
+                `傍晚 17:42，黃昏電車在「${place}」臨時停了下來。`,
+                `${echo}`,
+                `小雨把牛皮紙袋遞給${name}，裡面裝著半塊剛出爐的可頌。「${heavy}這件事，先放在座位底下吧，反正下一站還早。」`,
+                wish ? `${name}低頭咬了一口酥皮，隨口補了一句：「${wish}。」小雨點點頭，沒多問什麼，只是把車窗推開一指寬，讓晚風吹進來。` : `${name}沒說話，只是把背包拉鍊鬆開半截，看著窗外的晚風把白霧吹散。`,
+                `什麼都還沒解決，但今晚肩膀確實輕了一點。`
+            ].join('\n\n');
+
+            const box = document.getElementById('extra-result-box');
+            const textEl = document.getElementById('extra-story-text');
+            textEl.classList.remove('scatter-away');
+            textEl.textContent = story;
+            box.classList.remove('hidden');
+            soundEngine.playChime();
+        });
+
+        document.getElementById('btn-wind-release').addEventListener('click', () => {
+            soundEngine.playChime();
+            const textEl = document.getElementById('extra-story-text');
+            textEl.classList.add('scatter-away');
+            setTimeout(() => {
+                textEl.classList.remove('scatter-away');
+                textEl.textContent = '晚風把剛才那段沉重帶出車窗外了。口袋裡空了一點，今晚早點休息。';
+            }, 1350);
+        });
+
+        document.getElementById('btn-copy-extra').addEventListener('click', () => {
+            soundEngine.playClick();
+            copyTextFallback(document.getElementById('extra-story-text').textContent, '已複製你的黃昏番外篇！');
+        });
+
+        window.onload = function () {
+            loadProgress();
+            showScreen('home');
+        };
+    </script>
+</body>
+</html>
