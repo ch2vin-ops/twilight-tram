@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黃昏電車｜第一部曲</title>
+    <!-- 載入 Tailwind CSS 與中文字體 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           基礎字體與主題背景過渡
+           ===================================================================== */
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background 1.4s ease, color 1s ease;
+        }
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 場景氛圍背景色盤 */
+        .bg-stress {
+            background: linear-gradient(160deg, #e2e8f0 0%, #cbd5e1 55%, #94a3b8 100%);
+            color: #1e293b;
+        }
+        .bg-dusk {
+            background: linear-gradient(165deg, #1b1730 0%, #372549 42%, #773d52 78%, #c76b4c 100%);
+            color: #f8fafc;
+        }
+        .bg-tram {
+            background: linear-gradient(165deg, #161829 0%, #24243e 45%, #3c2f44 82%, #634144 100%);
+            color: #f8fafc;
+        }
+        .bg-stall {
+            background: linear-gradient(165deg, #271b24 0%, #4a2c31 45%, #82493b 82%, #bd7449 100%);
+            color: #fef3c7;
+        }
+        .bg-crossing {
+            background: linear-gradient(165deg, #131626 0%, #20233d 55%, #3d3352 100%);
+            color: #f8fafc;
+        }
+
+        /* =====================================================================
+           吉卜力風微動畫（緩慢推鏡、車廂微晃、100%無縫右向左移動、黃昏微塵）
+           ===================================================================== */
+        @keyframes kenBurns {
+            0% { transform: scale(1.0) translate(0, 0); }
+            50% { transform: scale(1.06) translate(-0.8%, -0.6%); }
+            100% { transform: scale(1.0) translate(0, 0); }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 18s ease-in-out infinite;
+        }
+
+        @keyframes tramSway {
+            0%, 100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+            18% { transform: translate3d(-2.2px, -3.5px, 0) rotate(-0.55deg); }
+            38% { transform: translate3d(1.8px, 2.2px, 0) rotate(0.45deg); }
+            58% { transform: translate3d(-2.5px, -2.8px, 0) rotate(-0.65deg); }
+            78% { transform: translate3d(2.4px, 3.2px, 0) rotate(0.6deg); }
+        }
+        .tram-sway {
+            animation: tramSway 2.3s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* 100% 無縫循環右向左移動（SVG 200% 雙片 / 外部圖片 400% 鏡像四片皆移動 -50%） */
+        @keyframes scrollRightToLeft {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(-50%, 0, 0); }
+        }
+        /* 終點站進站運鏡：單次由右向左滑過平交道，自然減速緩緩停靠月台（不重複） */
+        @keyframes arriveAtStation {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-66.6667%, 0, 0); }
+        }
+        .scenery-track {
+            display: flex;
+            width: 200%;
+            height: 100%;
+            animation: scrollRightToLeft 18s linear infinite;
+            will-change: transform;
+        }
+        .arrival-track {
+            width: 300%;
+            height: 100%;
+            animation: arriveAtStation 16.5s cubic-bezier(0.10, 0.86, 0.22, 1) forwards;
+            will-change: transform;
+        }
+        @keyframes crossingBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
+        }
+        .blink-red-a { animation: crossingBlink 0.9s infinite; }
+        .blink-red-b { animation: crossingBlink 0.9s 0.45s infinite; }
+        .scenery-track-img {
+            display: flex;
+            width: 400%;
+            height: 100%;
+            animation: scrollRightToLeft 28s linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes floatDust {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            25% { opacity: 0.55; }
+            75% { opacity: 0.35; }
+            100% { transform: translateY(-70px) translateX(18px); opacity: 0; }
+        }
+        .dust-particle {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(254, 215, 170, 0.9) 0%, rgba(251, 146, 60, 0) 70%);
+            pointer-events: none;
+            animation: floatDust linear infinite;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes buzz {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-3px); }
+            40% { transform: translateX(3px); }
+            60% { transform: translateX(-2px); }
+            80% { transform: translateX(2px); }
+        }
+        .phone-buzz {
+            animation: buzz 0.35s ease-in-out;
+        }
+
+        @keyframes steamRise {
+            0% { transform: translateY(0) scale(0.85); opacity: 0; }
+            25% { opacity: 0.85; }
+            100% { transform: translateY(-42px) scale(1.25); opacity: 0; }
+        }
+        .steam-wisp {
+            animation: steamRise 1.9s ease-out infinite;
+        }
+
+        /* 復古乘車券鋸齒邊緣與紙張質感 */
+        .ticket-paper {
+            background: linear-gradient(180deg, #fbf5e6 0%, #f4e8ce 100%);
+            color: #292524;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+        .ticket-notch-l, .ticket-notch-r {
+            position: absolute;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background-color: #1a1c33;
+            transform: translateY(-50%);
+        }
+        .ticket-notch-l { left: -10px; }
+        .ticket-notch-r { right: -10px; }
+
+        /* 隱藏捲軸但保留滾動 */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+    </style>
+</head>
+<body class="bg-dusk min-h-screen flex flex-col selection:bg-amber-400/30">
+    <!-- 頂部進度條與 HUD -->
+    <header class="fixed top-0 inset-x-0 z-40">
+        <div class="w-full h-1 bg-black/20">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-orange-400 transition-all duration-700" style="width: 0%;"></div>
+        </div>
+        <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <div id="hud-location" class="flex items-baseline gap-2 opacity-0 transition-opacity duration-500">
+                <span id="hud-title" class="text-xs sm:text-sm font-medium tracking-wide"></span>
+                <span id="hud-sub" class="text-[10px] opacity-65 tracking-wider"></span>
+            </div>
+            <div class="ml-auto flex items-center gap-1.5">
+                <button id="btn-test-rail" type="button"
+                    class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-black/25 hover:bg-black/40 backdrop-blur-md border border-white/15 text-amber-200/90 transition-all cursor-pointer"
+                    title="試聽車廂內行進音效">
+                    <span>🚃</span>
+                    <span class="hidden sm:inline">試聽車廂聲</span>
+                </button>
+                <button id="btn-sound-toggle" type="button"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-black/25 hover:bg-black/40 backdrop-blur-md border border-white/15 text-amber-100 transition-all cursor-pointer"
+                    aria-label="切換聲音">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label">聲音開</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 背景飄浮黃昏微塵容器 -->
+    <div id="dust-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- 站間黑場過場遮罩 -->
+    <div id="transition-overlay" class="fixed inset-0 z-50 bg-[#0f0e1a] flex flex-col items-center justify-center text-center px-6 opacity-0 pointer-events-none transition-opacity duration-700">
+        <p id="trans-sub" class="text-xs tracking-[0.35em] text-amber-300/70 mb-2"></p>
+        <h2 id="trans-title" class="font-serif-tc text-2xl sm:text-3xl text-amber-50 tracking-widest"></h2>
+        <div class="w-10 h-[1px] bg-amber-300/40 mt-5"></div>
+    </div>
+
+    <!-- 自訂輕量提示訊息 (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900/95 text-amber-100 text-xs sm:text-sm border border-amber-300/30 shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+        已複製分享文字
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="relative z-10 flex-1 w-full max-w-xl mx-auto px-4 pt-16 pb-12 flex flex-col justify-center">
+
+        <!-- =================================================================
+             畫面 1：極簡首頁
+             ================================================================= -->
+        <section id="screen-home" class="w-full space-y-6 animate-fade-up">
+            <!-- 封面視覺卡片 -->
+            <div class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-slate-900">
+                <div id="home-visual-box" class="relative w-full h-full"></div>
+                <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#191326] via-transparent to-black/20"></div>
+                <div class="absolute bottom-4 left-5 right-5 z-20 flex items-end justify-between">
+                    <div>
+                        <p class="text-[11px] tracking-[0.25em] text-amber-200/80 mb-1">TWILIGHT TRAM · EP.1</p>
+                        <h1 class="font-serif-tc text-3xl sm:text-4xl font-bold text-white tracking-wider drop-shadow">黃昏電車</h1>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] bg-amber-400/20 text-amber-200 border border-amber-300/30 backdrop-blur-sm">
+                        第一部曲
+                    </span>
+                </div>
+            </div>
+
+            <!-- 導覽資訊與唯一主按鈕 -->
+            <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 space-y-5 shadow-xl">
+                <div class="space-y-2.5">
+                    <p class="font-serif-tc text-base sm:text-lg text-amber-100">第一部曲・停下來的五分鐘</p>
+                    <p class="text-xs sm:text-sm text-slate-100/90 leading-relaxed">
+                        這是一趟寫給下班後身心疲憊的你的互動小旅行。沿途你會透過幾個小小的身體覺察與五感微互動，暫時把未讀訊息放一邊——不用想太多，照平常的直覺選擇就好，抵達終點站時你會拿到一張屬於今晚的個人狀態乘車券。
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">⏱ 預計約 5 分鐘</span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">🎧 建議開啟聲音或戴耳機</span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">✨ 身體覺察 × 五感微互動</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-1">
+                    <button id="btn-start-game" type="button"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-base sm:text-lg shadow-lg shadow-orange-950/40 transition-all cursor-pointer">
+                        搭上這班車
+                    </button>
+                    <button id="btn-review-ticket" type="button"
+                        class="hidden w-full py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-xs sm:text-sm text-amber-100 border border-white/15 transition-all cursor-pointer">
+                        🎫 回顧上次車票
+                    </button>
+                    <button id="btn-home-test-rail" type="button"
+                        class="w-full py-2.5 px-4 rounded-xl bg-black/20 hover:bg-black/30 text-xs text-amber-200/80 border border-white/10 transition-all cursor-pointer">
+                        🔊 試聽車廂內行進聲（實景模擬）
+                    </button>
+                    <p id="home-returning-hint" class="hidden text-center text-xs text-amber-200/75">
+                        歡迎再次回到傍晚五點半的月台。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             畫面 2：主舞台（嚴格由上而下：視覺 → 敘述 → 下方互動）
+             ================================================================= -->
+        <section id="screen-stage" class="hidden w-full space-y-4">
+            <!-- 1. 上方視覺舞台 (16:9) -->
+            <div id="visual-frame" class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-slate-900 transition-all duration-700">
+                <div id="visual-content" class="relative w-full h-full"></div>
+                <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-transparent z-10"></div>
+                <div id="visual-badge" class="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[11px] font-medium bg-black/45 text-amber-100 backdrop-blur-md border border-white/15">
+                    17:28
+                </div>
+            </div>
+
+            <!-- 2. 中間敘述與對話區 -->
+            <div id="narrative-card" class="rounded-3xl p-5 sm:p-6 shadow-xl border transition-all duration-700 bg-white/10 backdrop-blur-md border-white/15">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span id="speaker-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                        旁白
+                    </span>
+                    <span id="time-tag" class="text-[11px] font-mono opacity-65">17:28</span>
+                </div>
+                <div id="narrative-text" class="text-[15px] sm:text-base leading-[1.85] whitespace-pre-line tracking-wide"></div>
+            </div>
+
+            <!-- 3. 最下方互動與選項區（固定於敘述下方，延遲 0.55s 柔和浮現） -->
+            <div id="bottom-interaction" class="space-y-3 min-h-[84px] transition-opacity duration-500"></div>
+        </section>
+
+        <!-- =================================================================
+             畫面 3：終點站復古乘車券結果頁
+             ================================================================= -->
+        <section id="screen-result" class="hidden w-full space-y-5 animate-fade-up">
+            <div class="relative ticket-paper rounded-3xl p-6 sm:p-7 border border-amber-900/20 overflow-hidden">
+                <div class="ticket-notch-l"></div>
+                <div class="ticket-notch-r"></div>
+
+                <!-- 票面頁首與乘客印章 -->
+                <div class="flex items-start justify-between gap-3 border-b border-dashed border-amber-900/25 pb-4">
+                    <div>
+                        <p class="text-[11px] font-mono tracking-[0.2em] text-amber-900/75 font-semibold">
+                            黃昏電車 · 第一部曲乘車券 · NO.1732
+                        </p>
+                        <h2 id="res-title" class="font-serif-tc text-2xl sm:text-[26px] font-bold text-stone-900 mt-1.5 leading-snug"></h2>
+                    </div>
+                    <div class="shrink-0 w-14 h-14 rounded-full border-2 border-red-700/70 flex flex-col items-center justify-center text-red-800/80 rotate-12 bg-red-50/40">
+                        <span class="text-[10px] font-bold tracking-widest">訖</span>
+                        <span class="text-[11px] font-serif-tc font-bold">17:32</span>
+                    </div>
+                </div>
+
+                <!-- 一句話速寫 -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-amber-900/5 border border-amber-900/10">
+                    <p id="res-oneliner" class="text-sm sm:text-[15px] font-medium text-amber-950 leading-relaxed"></p>
+                </div>
+
+                <!-- 暖心長文反思 -->
+                <div class="mt-4 space-y-2">
+                    <p id="res-body" class="text-sm leading-[1.85] text-stone-700 whitespace-pre-line"></p>
+                </div>
+
+                <!-- 自體心理學・今晚個人狀態長度表 -->
+                <div class="mt-5 p-4 rounded-2xl bg-amber-900/5 border border-amber-900/15 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的自體狀態光譜</p>
+                        <span class="text-[10px] text-stone-500">依沿途直覺與體感繪製</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-stone-700 mb-1">
+                                <span>向外撐場・顧全他人（鏡映慣性）</span>
+                                <span id="val-care" class="font-mono font-semibold text-amber-900">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
+                                <div id="bar-care" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-1000" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-stone-700 mb-1">
+                                <span>內在防備・保留界線（保護殼）</span>
+                                <span id="val-guard" class="font-mono font-semibold text-slate-700">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
+                                <div id="bar-guard" class="h-full rounded-full bg-gradient-to-r from-slate-500 to-indigo-500 transition-all duration-1000" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-stone-700 mb-1">
+                                <span>當下留白・五感歸位（核心自體鬆綁）</span>
+                                <span id="val-still" class="font-mono font-semibold text-emerald-800">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
+                                <div id="bar-still" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-1000" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 客製化今晚的五感小處方 -->
+                <div class="mt-4 p-4 rounded-2xl bg-emerald-900/10 border border-emerald-900/15 space-y-1.5">
+                    <p class="text-xs font-bold tracking-wider text-emerald-900">✦ 今晚的五感小處方</p>
+                    <p id="res-prescription" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+                </div>
+
+                <!-- 玩家留白句（選填） -->
+                <div id="res-note-box" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-900/10 border border-dashed border-amber-900/25">
+                    <p class="text-[11px] text-amber-900/75 mb-1">車票背面的留白句</p>
+                    <p id="res-note-text" class="font-serif-tc text-sm sm:text-base text-stone-800"></p>
+                </div>
+
+                <!-- 小雨附註（續集伏筆） -->
+                <div class="mt-5 pt-4 border-t border-dashed border-amber-900/25 flex items-center justify-between text-[11px] text-stone-500">
+                    <span>小雨附註：下次累的時候，五點半這班車還會開。</span>
+                    <span class="font-mono">EP.1</span>
+                </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="space-y-3">
+                <button id="btn-copy-share" type="button"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    📋 複製分享結果
+                </button>
+                <button id="btn-replay" type="button"
+                    class="w-full py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-amber-100 font-medium text-sm border border-white/15 transition-all cursor-pointer">
+                    🚃 再搭一次這班車
+                </button>
+                <button id="btn-feedback-form" type="button"
+                    class="hidden w-full py-3 px-5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-medium text-sm border border-emerald-300/30 transition-all cursor-pointer">
+                    💬 留下 1 分鐘試玩回饋
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* =====================================================================
+           0. 專案設定（可自行貼上 Google 表單連結）
+           ===================================================================== */
+        const FEEDBACK_FORM_URL = "";
+
+        /* =====================================================================
+           0-B. MP4 動畫自動偵測對照表（放入 videos/ 資料夾即自動靜音循環播放）
+           ===================================================================== */
+        const VIDEO_MAP = {
+            intro_1: 'videos/intro_1.mp4',
+            intro_2: 'videos/intro_2.mp4',
+            hillside_moving: 'videos/hillside.mp4',
+            redbean_stall: 'videos/redbean_stall.mp4',
+            redbean_stall_xiaoyu: 'videos/redbean_stall.mp4',
+            terminal_platform: 'videos/terminal_wave.mp4'
+        };
+
+        /* =====================================================================
+           1. Web Audio API 零外部音檔音效引擎
+              （實景車廂行進聲、車站廣播音樂、開關門氣壓模擬、微風與暮色鳥鳴）
+           ===================================================================== */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.enabled = true;
+                this.bgmTimer = null;
+                this.railTimer = null;
+                this.railActive = false;
+                this.cabinNodes = [];
+                this.cabinGain = null;
+                this.testPreviewTimer = null;
+
+                // 戶外大自然音景節點（微風 LFO + 鳥鳴排程）
+                this.natureNodes = [];
+                this.natureGain = null;
+                this.birdTimer = null;
+                this.natureActive = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = this.enabled ? 0.85 : 0;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            toggle() {
+                this.init();
+                this.enabled = !this.enabled;
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(this.enabled ? 0.85 : 0, this.ctx.currentTime, 0.08);
+                }
+                return this.enabled;
+            }
+
+            // 輕柔按鈕點擊音
+            playClick() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+                g.gain.setValueAtTime(0.08, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.connect(g);
+                g.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+
+            // 筆電訊息通知微震音
+            playPhoneAlert() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [880, 1174.66].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    g.gain.setValueAtTime(0.001, now + i * 0.09);
+                    g.gain.linearRampToValueAtTime(0.07, now + i * 0.09 + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.14);
+                    osc.connect(g);
+                    g.connect(this.masterGain);
+                    osc.start(now + i * 0.09);
+                    osc.stop(now + i * 0.09 + 0.15);
+                });
+                const buzz = this.ctx.createOscillator();
+                const bg = this.ctx.createGain();
+                buzz.type = 'sawtooth';
+                buzz.frequency.value = 62;
+                bg.gain.setValueAtTime(0.04, now);
+                bg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                buzz.connect(bg);
+                bg.connect(this.masterGain);
+                buzz.start(now);
+                buzz.stop(now + 0.24);
+            }
+
+            // 筆電闔上低沉悶響
+            playLaptopClose() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const lp = this.ctx.createBiquadFilter();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.14);
+                lp.type = 'lowpass';
+                lp.frequency.value = 240;
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(0.32, now + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(lp);
+                lp.connect(g);
+                g.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            // 柔和長嘆氣／呼氣聲
+            playExhale(duration = 1.8) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1);
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const bp = this.ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(620, now);
+                bp.frequency.exponentialRampToValueAtTime(280, now + duration);
+                bp.Q.value = 1.6;
+
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(0.14, now + duration * 0.22);
+                g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(bp);
+                bp.connect(g);
+                g.connect(this.masterGain);
+                noise.start(now);
+            }
+
+            // 日系地方電車車站抵達「廣播音樂」（6 音溫暖五聲鋼片琴旋律 + 選配煞車氣音）
+            playStationBroadcast(withBrake = false) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const melody = [
+                    { f: 698.46, t: 0.00, d: 0.45 },
+                    { f: 880.00, t: 0.24, d: 0.45 },
+                    { f: 1046.50, t: 0.48, d: 0.55 },
+                    { f: 783.99, t: 0.80, d: 0.45 },
+                    { f: 880.00, t: 1.04, d: 0.45 },
+                    { f: 698.46, t: 1.30, d: 1.15 }
+                ];
+                melody.forEach(note => {
+                    const start = now + note.t;
+                    const osc1 = this.ctx.createOscillator();
+                    const g1 = this.ctx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.value = note.f;
+                    g1.gain.setValueAtTime(0.001, start);
+                    g1.gain.linearRampToValueAtTime(0.11, start + 0.018);
+                    g1.gain.exponentialRampToValueAtTime(0.001, start + note.d);
+                    osc1.connect(g1);
+                    g1.connect(this.masterGain);
+                    osc1.start(start);
+                    osc1.stop(start + note.d + 0.05);
+
+                    const osc2 = this.ctx.createOscillator();
+                    const g2 = this.ctx.createGain();
+                    osc2.type = 'triangle';
+                    osc2.frequency.value = note.f * 2;
+                    g2.gain.setValueAtTime(0.001, start);
+                    g2.gain.linearRampToValueAtTime(0.028, start + 0.012);
+                    g2.gain.exponentialRampToValueAtTime(0.001, start + note.d * 0.75);
+                    osc2.connect(g2);
+                    g2.connect(this.masterGain);
+                    osc2.start(start);
+                    osc2.stop(start + note.d + 0.05);
+                });
+
+                // 選配：列車緩緩進站煞車氣音
+                if (withBrake) {
+                    const brakeStart = now + 0.75;
+                    const brakeDur = 1.1;
+                    const bLen = Math.floor(this.ctx.sampleRate * brakeDur);
+                    const bBuf = this.ctx.createBuffer(1, bLen, this.ctx.sampleRate);
+                    const bData = bBuf.getChannelData(0);
+                    for (let i = 0; i < bLen; i++) bData[i] = Math.random() * 2 - 1;
+                    const bSrc = this.ctx.createBufferSource();
+                    bSrc.buffer = bBuf;
+                    const bp = this.ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(1600, brakeStart);
+                    bp.frequency.exponentialRampToValueAtTime(520, brakeStart + brakeDur);
+                    bp.Q.value = 1.5;
+                    const bg = this.ctx.createGain();
+                    bg.gain.setValueAtTime(0.001, brakeStart);
+                    bg.gain.linearRampToValueAtTime(0.055, brakeStart + 0.15);
+                    bg.gain.exponentialRampToValueAtTime(0.001, brakeStart + brakeDur);
+                    bSrc.connect(bp);
+                    bp.connect(bg);
+                    bg.connect(this.masterGain);
+                    bSrc.start(brakeStart);
+                }
+            }
+
+            // 台灣電車／捷運風格「高低雙音」＋ 氣壓與滑門開關模擬聲
+            playDoorAction(mode = 'open') {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                const tones = mode === 'open'
+                    ? [{ f: 783.99, t: 0, d: 0.32 }, { f: 587.33, t: 0.22, d: 0.45 }]
+                    : [{ f: 659.25, t: 0, d: 0.22 }, { f: 523.25, t: 0.18, d: 0.30 }];
+
+                tones.forEach(n => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = n.f;
+                    g.gain.setValueAtTime(0.001, now + n.t);
+                    g.gain.linearRampToValueAtTime(0.09, now + n.t + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(g);
+                    g.connect(this.masterGain);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.04);
+                });
+
+                // 氣壓洩氣聲（嘶—）
+                const hissStart = now + 0.36;
+                const hissDur = 0.26;
+                const hLen = Math.floor(this.ctx.sampleRate * hissDur);
+                const hBuf = this.ctx.createBuffer(1, hLen, this.ctx.sampleRate);
+                const hData = hBuf.getChannelData(0);
+                for (let i = 0; i < hLen; i++) hData[i] = Math.random() * 2 - 1;
+                const hSrc = this.ctx.createBufferSource();
+                hSrc.buffer = hBuf;
+                const hBp = this.ctx.createBiquadFilter();
+                hBp.type = 'bandpass';
+                hBp.frequency.setValueAtTime(2200, hissStart);
+                hBp.frequency.exponentialRampToValueAtTime(950, hissStart + hissDur);
+                hBp.Q.value = 1.8;
+                const hGain = this.ctx.createGain();
+                hGain.gain.setValueAtTime(0.001, hissStart);
+                hGain.gain.linearRampToValueAtTime(0.055, hissStart + 0.03);
+                hGain.gain.exponentialRampToValueAtTime(0.001, hissStart + hissDur);
+                hSrc.connect(hBp);
+                hBp.connect(hGain);
+                hGain.connect(this.masterGain);
+                hSrc.start(hissStart);
+
+                // 滑門軌道摩擦聲
+                const slideStart = now + 0.44;
+                const slideDur = 0.52;
+                const sLen = Math.floor(this.ctx.sampleRate * slideDur);
+                const sBuf = this.ctx.createBuffer(1, sLen, this.ctx.sampleRate);
+                const sData = sBuf.getChannelData(0);
+                for (let i = 0; i < sLen; i++) sData[i] = Math.random() * 2 - 1;
+                const sSrc = this.ctx.createBufferSource();
+                sSrc.buffer = sBuf;
+                const sBp = this.ctx.createBiquadFilter();
+                sBp.type = 'bandpass';
+                sBp.frequency.setValueAtTime(mode === 'open' ? 520 : 680, slideStart);
+                sBp.frequency.linearRampToValueAtTime(mode === 'open' ? 680 : 480, slideStart + slideDur);
+                sBp.Q.value = 2.4;
+                const sGain = this.ctx.createGain();
+                sGain.gain.setValueAtTime(0.001, slideStart);
+                sGain.gain.linearRampToValueAtTime(0.045, slideStart + 0.08);
+                sGain.gain.exponentialRampToValueAtTime(0.001, slideStart + slideDur);
+                sSrc.connect(sBp);
+                sBp.connect(sGain);
+                sGain.connect(this.masterGain);
+                sSrc.start(slideStart);
+
+                // 門條定位／合上低沉悶響
+                const thudStart = slideStart + slideDur - 0.04;
+                const thudOsc = this.ctx.createOscillator();
+                const thudGain = this.ctx.createGain();
+                thudOsc.type = 'triangle';
+                thudOsc.frequency.setValueAtTime(mode === 'close' ? 115 : 95, thudStart);
+                thudOsc.frequency.exponentialRampToValueAtTime(38, thudStart + 0.14);
+                thudGain.gain.setValueAtTime(0.001, thudStart);
+                thudGain.gain.linearRampToValueAtTime(mode === 'close' ? 0.18 : 0.12, thudStart + 0.012);
+                thudGain.gain.exponentialRampToValueAtTime(0.001, thudStart + 0.16);
+                thudOsc.connect(thudGain);
+                thudGain.connect(this.masterGain);
+                thudOsc.start(thudStart);
+                thudOsc.stop(thudStart + 0.18);
+            }
+
+            playDoorChime() {
+                this.playDoorAction('open');
+            }
+
+            // 月台擴音喇叭過濾的柔和發車提示音
+            playDepartureAnnouncement() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                const paFilter = this.ctx.createBiquadFilter();
+                paFilter.type = 'bandpass';
+                paFilter.frequency.value = 1250;
+                paFilter.Q.value = 0.85;
+                paFilter.connect(this.masterGain);
+
+                const clickLen = Math.floor(this.ctx.sampleRate * 0.06);
+                const clickBuf = this.ctx.createBuffer(1, clickLen, this.ctx.sampleRate);
+                const cData = clickBuf.getChannelData(0);
+                for (let i = 0; i < clickLen; i++) cData[i] = (Math.random() * 2 - 1) * (1 - i / clickLen);
+                const cSrc = this.ctx.createBufferSource();
+                cSrc.buffer = clickBuf;
+                const cGain = this.ctx.createGain();
+                cGain.gain.value = 0.03;
+                cSrc.connect(cGain);
+                cGain.connect(paFilter);
+                cSrc.start(now);
+
+                const notes = [
+                    { f: 523.25, t: 0.08, d: 0.35 },
+                    { f: 659.25, t: 0.28, d: 0.35 },
+                    { f: 783.99, t: 0.48, d: 0.42 },
+                    { f: 1046.50, t: 0.72, d: 0.65 }
+                ];
+                notes.forEach(n => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = n.f;
+                    g.gain.setValueAtTime(0.001, now + n.t);
+                    g.gain.linearRampToValueAtTime(0.08, now + n.t + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(g);
+                    g.connect(paFilter);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.05);
+                });
+            }
+
+            // 真實車廂內行進聲（低頻車輪滾動底噪 + 微弱冷氣氣流 + 雙轉向架過軌縫叩咚節奏）
+            startRailLoop() {
+                this.stopRailLoop();
+                this.init();
+                if (!this.ctx) return;
+                this.railActive = true;
+
+                const now = this.ctx.currentTime;
+                const cabinMaster = this.ctx.createGain();
+                cabinMaster.gain.setValueAtTime(0.001, now);
+                cabinMaster.gain.linearRampToValueAtTime(1.0, now + 0.8);
+                cabinMaster.connect(this.masterGain);
+                this.cabinGain = cabinMaster;
+
+                const rLen = this.ctx.sampleRate * 4;
+                const rBuf = this.ctx.createBuffer(1, rLen, this.ctx.sampleRate);
+                const rData = rBuf.getChannelData(0);
+                let lastOut = 0;
+                for (let i = 0; i < rLen; i++) {
+                    const white = Math.random() * 2 - 1;
+                    lastOut = (lastOut + 0.03 * white) / 1.03;
+                    rData[i] = lastOut * 3.2;
+                }
+                const rumbleSrc = this.ctx.createBufferSource();
+                rumbleSrc.buffer = rBuf;
+                rumbleSrc.loop = true;
+
+                const rumbleLp = this.ctx.createBiquadFilter();
+                rumbleLp.type = 'lowpass';
+                rumbleLp.frequency.value = 155;
+
+                const rumbleGain = this.ctx.createGain();
+                rumbleGain.gain.value = 0.24;
+
+                rumbleSrc.connect(rumbleLp);
+                rumbleLp.connect(rumbleGain);
+                rumbleGain.connect(cabinMaster);
+                rumbleSrc.start(now);
+
+                const acLen = this.ctx.sampleRate * 3;
+                const acBuf = this.ctx.createBuffer(1, acLen, this.ctx.sampleRate);
+                const acData = acBuf.getChannelData(0);
+                for (let i = 0; i < acLen; i++) acData[i] = Math.random() * 2 - 1;
+                const acSrc = this.ctx.createBufferSource();
+                acSrc.buffer = acBuf;
+                acSrc.loop = true;
+
+                const acBp = this.ctx.createBiquadFilter();
+                acBp.type = 'bandpass';
+                acBp.frequency.value = 680;
+                acBp.Q.value = 0.9;
+
+                const acGain = this.ctx.createGain();
+                acGain.gain.value = 0.018;
+
+                acSrc.connect(acBp);
+                acBp.connect(acGain);
+                acGain.connect(cabinMaster);
+                acSrc.start(now);
+
+                this.cabinNodes.push(rumbleSrc, acSrc);
+
+                const triggerBogieThump = (intensity = 1.0) => {
+                    if (!this.railActive || !this.enabled || !this.ctx || !this.cabinGain) return;
+                    const t = this.ctx.currentTime;
+
+                    const sub = this.ctx.createOscillator();
+                    const subG = this.ctx.createGain();
+                    sub.type = 'triangle';
+                    sub.frequency.setValueAtTime(68, t);
+                    sub.frequency.exponentialRampToValueAtTime(32, t + 0.09);
+                    subG.gain.setValueAtTime(0.001, t);
+                    subG.gain.linearRampToValueAtTime(0.16 * intensity, t + 0.01);
+                    subG.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+                    sub.connect(subG);
+                    subG.connect(this.cabinGain);
+                    sub.start(t);
+                    sub.stop(t + 0.12);
+
+                    const jLen = Math.floor(this.ctx.sampleRate * 0.075);
+                    const jBuf = this.ctx.createBuffer(1, jLen, this.ctx.sampleRate);
+                    const jData = jBuf.getChannelData(0);
+                    for (let i = 0; i < jLen; i++) {
+                        jData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / jLen, 1.8);
+                    }
+                    const jSrc = this.ctx.createBufferSource();
+                    jSrc.buffer = jBuf;
+                    const jBp = this.ctx.createBiquadFilter();
+                    jBp.type = 'bandpass';
+                    jBp.frequency.value = 310;
+                    jBp.Q.value = 1.2;
+                    const jGain = this.ctx.createGain();
+                    jGain.gain.setValueAtTime(0.14 * intensity, t);
+                    jGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+                    jSrc.connect(jBp);
+                    jBp.connect(jGain);
+                    jGain.connect(this.cabinGain);
+                    jSrc.start(t);
+                };
+
+                const pattern = [
+                    { wait: 0, amp: 1.0 },
+                    { wait: 165, amp: 0.78 },
+                    { wait: 480, amp: 0.92 }
+                ];
+                let step = 0;
+                const scheduleNext = () => {
+                    if (!this.railActive) return;
+                    const cur = pattern[step % pattern.length];
+                    triggerBogieThump(cur.amp);
+                    step++;
+                    const nextWait = step % pattern.length === 0 ? 640 : pattern[step % pattern.length].wait;
+                    this.railTimer = setTimeout(scheduleNext, nextWait);
+                };
+                this.railTimer = setTimeout(scheduleNext, 250);
+            }
+
+            playRailPreview() {
+                if (this.railActive && !this.testPreviewTimer) return;
+                this.startRailLoop();
+                this.testPreviewTimer = setTimeout(() => {
+                    this.stopRailLoop();
+                }, 3200);
+            }
+
+            stopRailLoop() {
+                this.railActive = false;
+                if (this.railTimer) {
+                    clearTimeout(this.railTimer);
+                    this.railTimer = null;
+                }
+                if (this.testPreviewTimer) {
+                    clearTimeout(this.testPreviewTimer);
+                    this.testPreviewTimer = null;
+                }
+                const nodes = this.cabinNodes;
+                const gain = this.cabinGain;
+                this.cabinNodes = [];
+                this.cabinGain = null;
+                if (this.ctx && gain) {
+                    try {
+                        gain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.22);
+                        setTimeout(() => {
+                            nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+                        }, 600);
+                    } catch (e) {
+                        nodes.forEach(n => { try { n.stop(); } catch (err) {} });
+                    }
+                } else {
+                    nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+                }
+            }
+
+            // 戶外大自然音景（傍晚微風＋可選暮色鳥鳴）
+            startNatureAmbience(withBirds = true) {
+                this.stopNatureAmbience();
+                this.init();
+                if (!this.ctx) return;
+                this.natureActive = true;
+
+                const now = this.ctx.currentTime;
+                const masterNature = this.ctx.createGain();
+                masterNature.gain.setValueAtTime(0.001, now);
+                masterNature.gain.linearRampToValueAtTime(1.0, now + 1.2);
+                masterNature.connect(this.masterGain);
+                this.natureGain = masterNature;
+
+                const wLen = this.ctx.sampleRate * 4;
+                const wBuf = this.ctx.createBuffer(1, wLen, this.ctx.sampleRate);
+                const wData = wBuf.getChannelData(0);
+                let b0 = 0, b1 = 0;
+                for (let i = 0; i < wLen; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.992 * b0 + white * 0.04;
+                    b1 = 0.965 * b1 + white * 0.05;
+                    wData[i] = (b0 + b1) * 1.4;
+                }
+                const wSrc = this.ctx.createBufferSource();
+                wSrc.buffer = wBuf;
+                wSrc.loop = true;
+
+                const wBp = this.ctx.createBiquadFilter();
+                wBp.type = 'bandpass';
+                wBp.frequency.value = 420;
+                wBp.Q.value = 1.1;
+
+                const wGain = this.ctx.createGain();
+                wGain.gain.value = 0.065;
+
+                const wLfo = this.ctx.createOscillator();
+                wLfo.type = 'sine';
+                wLfo.frequency.value = 0.16;
+                const wLfoG = this.ctx.createGain();
+                wLfoG.gain.value = 160;
+                wLfo.connect(wLfoG);
+                wLfoG.connect(wBp.frequency);
+
+                wSrc.connect(wBp);
+                wBp.connect(wGain);
+                wGain.connect(masterNature);
+                wSrc.start(now);
+                wLfo.start(now);
+                this.natureNodes.push(wSrc, wLfo);
+
+                if (withBirds) {
+                    const chirpOnce = () => {
+                        if (!this.natureActive || !this.enabled || !this.ctx || !this.natureGain) return;
+                        const t = this.ctx.currentTime;
+                        const count = Math.random() > 0.45 ? 2 : 1;
+                        for (let c = 0; c < count; c++) {
+                            const start = t + c * 0.16;
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'sine';
+                            const baseF = 2900 + Math.random() * 700;
+                            osc.frequency.setValueAtTime(baseF, start);
+                            osc.frequency.exponentialRampToValueAtTime(baseF * 1.28, start + 0.05);
+                            osc.frequency.exponentialRampToValueAtTime(baseF * 0.92, start + 0.11);
+                            g.gain.setValueAtTime(0.001, start);
+                            g.gain.linearRampToValueAtTime(0.022, start + 0.02);
+                            g.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+                            osc.connect(g);
+                            g.connect(this.natureGain);
+                            osc.start(start);
+                            osc.stop(start + 0.14);
+                        }
+                    };
+                    const scheduleBird = () => {
+                        if (!this.natureActive) return;
+                        chirpOnce();
+                        this.birdTimer = setTimeout(scheduleBird, 2600 + Math.random() * 3400);
+                    };
+                    this.birdTimer = setTimeout(scheduleBird, 900);
+                }
+            }
+
+            stopNatureAmbience() {
+                this.natureActive = false;
+                if (this.birdTimer) {
+                    clearTimeout(this.birdTimer);
+                    this.birdTimer = null;
+                }
+                const nodes = this.natureNodes;
+                const gain = this.natureGain;
+                this.natureNodes = [];
+                this.natureGain = null;
+                if (this.ctx && gain) {
+                    try {
+                        gain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.25);
+                        setTimeout(() => {
+                            nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+                        }, 650);
+                    } catch (e) {
+                        nodes.forEach(n => { try { n.stop(); } catch (err) {} });
+                    }
+                } else {
+                    nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+                }
+            }
+
+            // 擦拭起霧玻璃聲
+            playWipeSound() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const len = Math.floor(this.ctx.sampleRate * 0.09);
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = 'bandpass';
+                hp.frequency.value = 1400;
+                hp.Q.value = 2.2;
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.035, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                src.connect(hp);
+                hp.connect(g);
+                g.connect(this.masterGain);
+                src.start(now);
+            }
+
+            // 輕輕掰開熱騰騰紅豆餅（微脆外皮撕開聲）
+            playRedBeanCakeSplit() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [0, 0.08, 0.17].forEach((offset, idx) => {
+                    const len = Math.floor(this.ctx.sampleRate * 0.09);
+                    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                    const d = buf.getChannelData(0);
+                    for (let i = 0; i < len; i++) {
+                        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
+                    }
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = buf;
+                    const bp = this.ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.value = 1450 + idx * 380;
+                    bp.Q.value = 1.3;
+                    const g = this.ctx.createGain();
+                    g.gain.setValueAtTime(0.16, now + offset);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
+                    src.connect(bp);
+                    bp.connect(g);
+                    g.connect(this.masterGain);
+                    src.start(now + offset);
+                });
+            }
+
+            // 平交道叮噹聲（噹、噹、噹、噹）
+            playLevelCrossing() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 4; i++) {
+                    const t = now + i * 0.48;
+                    [740, 1485].forEach((f, j) => {
+                        const osc = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = f;
+                        g.gain.setValueAtTime(0.001, t);
+                        g.gain.linearRampToValueAtTime(j === 0 ? 0.1 : 0.04, t + 0.01);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+                        osc.connect(g);
+                        g.connect(this.masterGain);
+                        osc.start(t);
+                        osc.stop(t + 0.45);
+                    });
+                }
+            }
+
+            // 溫柔完成提示音
+            playChime() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99].forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = f;
+                    const t = now + i * 0.09;
+                    g.gain.setValueAtTime(0.001, t);
+                    g.gain.linearRampToValueAtTime(0.08, t + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+                    osc.connect(g);
+                    g.connect(this.masterGain);
+                    osc.start(t);
+                    osc.stop(t + 0.75);
+                });
+            }
+
+            // 黃昏電鋼琴和弦背景樂
+            startBgm() {
+                if (this.bgmTimer) return;
+                this.init();
+                if (!this.ctx) return;
+                const chords = [
+                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+                    [220.00, 261.63, 329.63, 392.00], // Am7
+                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                    [196.00, 246.94, 293.66, 392.00]  // G6
+                ];
+                let idx = 0;
+                const playChord = () => {
+                    if (!this.enabled || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const chord = chords[idx % chords.length];
+                    idx++;
+                    chord.forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        const t = now + i * 0.06;
+                        g.gain.setValueAtTime(0.001, t);
+                        g.gain.linearRampToValueAtTime(0.026, t + 0.35);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 3.8);
+                        osc.connect(g);
+                        g.connect(this.masterGain);
+                        osc.start(t);
+                        osc.stop(t + 4.0);
+                    });
+                };
+                playChord();
+                this.bgmTimer = setInterval(playChord, 4200);
+            }
+
+            stopBgm() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /* =====================================================================
+           2. 吉卜力風 SVG 場景庫（優先偵測 videos/*.mp4 → 次選 images/*.jpg → 內建 SVG）
+           ===================================================================== */
+        const VISUALS = {
+            office: {
+                img: '',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="offBg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#94a3b8"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#offBg)"/>
+                        <rect x="140" y="22" width="360" height="10" rx="5" fill="#f8fafc" opacity="0.9"/>
+                        <rect x="0" y="250" width="640" height="110" fill="#64748b"/>
+                        <rect x="195" y="135" width="250" height="145" rx="10" fill="#1e293b"/>
+                        <rect x="207" y="147" width="226" height="120" rx="4" fill="#e2e8f0"/>
+                        <circle cx="412" cy="166" r="9" fill="#ef4444"/>
+                        <rect x="225" y="172" width="140" height="10" rx="3" fill="#94a3b8"/>
+                        <rect x="225" y="194" width="180" height="10" rx="3" fill="#cbd5e1"/>
+                        <rect x="225" y="216" width="120" height="10" rx="3" fill="#cbd5e1"/>
+                        <polygon points="175,280 465,280 490,295 150,295" fill="#334155"/>
+                    </svg>`
+            },
+            intro_1: {
+                img: 'images/intro_1.jpg',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c244b"/>
+                                <stop offset="48%" stop-color="#a84c56"/>
+                                <stop offset="82%" stop-color="#e88d5a"/>
+                                <stop offset="100%" stop-color="#f7c882"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#sky1)"/>
+                        <path d="M0 235 Q160 175 340 215 T640 195 L640 360 L0 360 Z" fill="#3b2b47"/>
+                        <polygon points="0,120 270,95 290,115 0,138" fill="#3d2b24"/>
+                        <rect x="65" y="128" width="12" height="140" fill="#4e3629"/>
+                        <rect x="210" y="114" width="12" height="154" fill="#4e3629"/>
+                        <circle cx="145" cy="135" r="7" fill="#fef08a"/>
+                        <circle cx="145" cy="135" r="24" fill="#fde047" opacity="0.22"/>
+                        <polygon points="0,260 285,260 245,360 0,360" fill="#574c4f"/>
+                        <line x1="255" y1="360" x2="365" y2="235" stroke="#292524" stroke-width="4"/>
+                        <line x1="415" y1="360" x2="425" y2="235" stroke="#292524" stroke-width="4"/>
+                        <g transform="translate(335,148)">
+                            <rect x="0" y="0" width="195" height="118" rx="12" fill="#e8dfc8" stroke="#2d4a3e" stroke-width="3"/>
+                            <rect x="0" y="64" width="195" height="54" rx="6" fill="#2f664f"/>
+                            <rect x="16" y="18" width="46" height="38" rx="4" fill="#fef08a" opacity="0.88"/>
+                            <rect x="74" y="18" width="46" height="38" rx="4" fill="#fef08a" opacity="0.88"/>
+                            <rect x="132" y="18" width="46" height="38" rx="4" fill="#fef08a" opacity="0.88"/>
+                            <circle cx="32" cy="92" r="8" fill="#fef9c3"/>
+                            <circle cx="162" cy="92" r="8" fill="#fef9c3"/>
+                        </g>
+                    </svg>`
+            },
+            intro_2: {
+                img: 'images/intro_2.jpg',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c244b"/>
+                                <stop offset="55%" stop-color="#c86b52"/>
+                                <stop offset="100%" stop-color="#f7c882"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="#463329"/>
+                        <rect x="35" y="45" width="220" height="150" rx="8" fill="url(#sky2)" stroke="#2b1e17" stroke-width="8"/>
+                        <rect x="385" y="45" width="220" height="150" rx="8" fill="url(#sky2)" stroke="#2b1e17" stroke-width="8"/>
+                        <ellipse cx="320" cy="36" rx="48" ry="14" fill="#fef3c7" opacity="0.92"/>
+                        <ellipse cx="320" cy="36" rx="95" ry="30" fill="#fde68a" opacity="0.18"/>
+                        <rect x="0" y="220" width="245" height="140" fill="#2d5a46"/>
+                        <rect x="395" y="220" width="245" height="140" fill="#2d5a46"/>
+                        <polygon points="245,220 395,220 440,360 200,360" fill="#6b4b38"/>
+                        <g transform="translate(465,135)">
+                            <circle cx="34" cy="24" r="18" fill="#272025"/>
+                            <path d="M12,50 Q34,42 56,50 L64,125 L4,125 Z" fill="#dfd3be"/>
+                        </g>
+                    </svg>`
+            },
+            redbean_stall: {
+                img: '',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="stallSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c203d"/>
+                                <stop offset="55%" stop-color="#7c3f49"/>
+                                <stop offset="100%" stop-color="#d48052"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#stallSky)"/>
+                        <path d="M0 240 Q180 180 390 225 T640 205 L640 360 L0 360 Z" fill="#2e2135"/>
+                        <polygon points="70,82 320,38 570,82" fill="#5e2c22"/>
+                        <rect x="115" y="82" width="12" height="218" fill="#472a1e"/>
+                        <rect x="513" y="82" width="12" height="218" fill="#472a1e"/>
+                        <line x1="320" y1="68" x2="320" y2="108" stroke="#291a14" stroke-width="3"/>
+                        <circle cx="320" cy="116" r="11" fill="#fef08a"/>
+                        <circle cx="320" cy="116" r="65" fill="#fde68a" opacity="0.22"/>
+                        <rect x="175" y="86" width="125" height="34" rx="4" fill="#991b1b" opacity="0.9"/>
+                        <text x="237" y="109" text-anchor="middle" fill="#fef3c7" font-size="16" font-weight="bold" font-family="Noto Serif TC, serif">現烤紅豆餅</text>
+                        <rect x="155" y="198" width="330" height="105" rx="6" fill="#6b4226"/>
+                        <rect x="148" y="190" width="344" height="14" rx="3" fill="#8c5835"/>
+                        <rect x="195" y="176" width="180" height="14" rx="3" fill="#292524"/>
+                        <ellipse cx="222" cy="175" rx="14" ry="7" fill="#d97706"/>
+                        <ellipse cx="258" cy="175" rx="14" ry="7" fill="#b45309"/>
+                        <ellipse cx="294" cy="175" rx="14" ry="7" fill="#d97706"/>
+                        <ellipse cx="330" cy="175" rx="14" ry="7" fill="#b45309"/>
+                        <path d="M225 162 Q220 148 228 136" stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.55"/>
+                        <path d="M294 160 Q300 146 292 132" stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.55"/>
+                        <rect x="165" y="302" width="310" height="16" rx="4" fill="#78350f"/>
+                    </svg>`
+            },
+            redbean_stall_xiaoyu: {
+                img: '',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="stallSky2" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c203d"/>
+                                <stop offset="55%" stop-color="#7c3f49"/>
+                                <stop offset="100%" stop-color="#d48052"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#stallSky2)"/>
+                        <path d="M0 240 Q180 180 390 225 T640 205 L640 360 L0 360 Z" fill="#2e2135"/>
+                        <polygon points="70,82 320,38 570,82" fill="#5e2c22"/>
+                        <rect x="115" y="82" width="12" height="218" fill="#472a1e"/>
+                        <rect x="513" y="82" width="12" height="218" fill="#472a1e"/>
+                        <line x1="320" y1="68" x2="320" y2="108" stroke="#291a14" stroke-width="3"/>
+                        <circle cx="320" cy="116" r="11" fill="#fef08a"/>
+                        <circle cx="320" cy="116" r="72" fill="#fde68a" opacity="0.24"/>
+                        <rect x="175" y="86" width="125" height="34" rx="4" fill="#991b1b" opacity="0.9"/>
+                        <text x="237" y="109" text-anchor="middle" fill="#fef3c7" font-size="16" font-weight="bold" font-family="Noto Serif TC, serif">現烤紅豆餅</text>
+                        <rect x="155" y="198" width="285" height="105" rx="6" fill="#6b4226"/>
+                        <rect x="148" y="190" width="298" height="14" rx="3" fill="#8c5835"/>
+                        <rect x="188" y="176" width="165" height="14" rx="3" fill="#292524"/>
+                        <ellipse cx="215" cy="175" rx="14" ry="7" fill="#d97706"/>
+                        <ellipse cx="250" cy="175" rx="14" ry="7" fill="#b45309"/>
+                        <ellipse cx="285" cy="175" rx="14" ry="7" fill="#d97706"/>
+                        <ellipse cx="320" cy="175" rx="14" ry="7" fill="#b45309"/>
+                        <path d="M218 162 Q213 148 221 136" stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.55"/>
+                        <path d="M286 160 Q292 146 284 132" stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.55"/>
+                        <g transform="translate(410,126)">
+                            <path d="M36,12 C14,12 10,36 14,62 L24,62 L24,38 L60,38 L60,62 L70,62 C74,36 68,12 46,12 Z" fill="#2a1f24"/>
+                            <ellipse cx="42" cy="36" rx="16" ry="18" fill="#f6d5b8"/>
+                            <path d="M26,28 Q36,20 58,28 Q52,14 42,14 Q30,14 26,28 Z" fill="#2a1f24"/>
+                            <circle cx="35" cy="36" r="1.8" fill="#292023"/>
+                            <circle cx="48" cy="36" r="1.8" fill="#292023"/>
+                            <path d="M38,44 Q42,48 46,44" stroke="#8c4a3e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                            <rect x="37" y="52" width="10" height="10" fill="#e8c3a3"/>
+                            <path d="M24,62 L60,62 L58,132 L26,132 Z" fill="#2e2c33"/>
+                            <path d="M16,64 Q26,58 34,62 L32,142 L10,142 Z" fill="#dfd3be" stroke="#b5a68e" stroke-width="1.5"/>
+                            <path d="M68,64 Q58,58 50,62 L52,142 L74,142 Z" fill="#dfd3be" stroke="#b5a68e" stroke-width="1.5"/>
+                            <path d="M16,74 Q4,94 12,110" stroke="#dfd3be" stroke-width="11" stroke-linecap="round" fill="none"/>
+                            <circle cx="13" cy="112" r="5" fill="#f6d5b8"/>
+                            <rect x="24" y="140" width="16" height="44" fill="#3f5b7d"/>
+                            <rect x="44" y="140" width="16" height="44" fill="#3f5b7d"/>
+                        </g>
+                        <rect x="155" y="302" width="320" height="16" rx="4" fill="#78350f"/>
+                    </svg>`
+            },
+            crossing: {
+                img: 'images/intro_3.jpg',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#13162b"/>
+                                <stop offset="60%" stop-color="#2c2b4f"/>
+                                <stop offset="100%" stop-color="#6b4459"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#nightSky)"/>
+                        <circle cx="110" cy="62" r="1.5" fill="#fef9c3"/>
+                        <circle cx="265" cy="44" r="1.8" fill="#fef9c3"/>
+                        <circle cx="490" cy="70" r="1.5" fill="#fef9c3"/>
+                        <path d="M0 245 L140 245 L140 175 L230 175 L230 245 L410 245 L410 190 L520 190 L520 245 L640 245 L640 360 L0 360 Z" fill="#1e1b2e"/>
+                        <rect x="165" y="198" width="22" height="22" rx="2" fill="#fde68a"/>
+                        <rect x="445" y="212" width="20" height="20" rx="2" fill="#fde68a"/>
+                        <rect x="312" y="130" width="10" height="165" fill="#eab308"/>
+                        <circle cx="300" cy="170" r="7" fill="#ef4444"/>
+                        <circle cx="334" cy="170" r="7" fill="#ef4444" opacity="0.4"/>
+                        <line x1="190" y1="225" x2="450" y2="225" stroke="#facc15" stroke-width="6" stroke-dasharray="18 14"/>
+                    </svg>`
+            },
+            terminal_platform: {
+                img: '',
+                svg: `
+                    <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="termSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#14182e"/>
+                                <stop offset="55%" stop-color="#29284a"/>
+                                <stop offset="100%" stop-color="#583c54"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#termSky)"/>
+                        <circle cx="95" cy="48" r="1.4" fill="#fef9c3" opacity="0.75"/>
+                        <circle cx="220" cy="34" r="1.6" fill="#fef9c3" opacity="0.7"/>
+                        <circle cx="545" cy="52" r="1.5" fill="#fef9c3" opacity="0.75"/>
+                        <polygon points="0,36 640,36 640,68 0,68" fill="#3a261c"/>
+                        <rect x="0" y="64" width="640" height="7" fill="#523728"/>
+                        <rect x="52" y="68" width="14" height="212" fill="#462e22"/>
+                        <rect x="568" y="68" width="14" height="212" fill="#462e22"/>
+                        <line x1="175" y1="70" x2="175" y2="96" stroke="#241711" stroke-width="2.5"/>
+                        <path d="M161,100 Q175,90 189,100 Z" fill="#2d201a"/>
+                        <circle cx="175" cy="102" r="6" fill="#fef08a"/>
+                        <circle cx="175" cy="104" r="52" fill="#fde68a" opacity="0.2"/>
+                        <g transform="translate(88,82)">
+                            <rect x="0" y="0" width="112" height="36" rx="4" fill="#fbf5e6" stroke="#2f5241" stroke-width="2.5"/>
+                            <rect x="0" y="28" width="112" height="8" rx="1" fill="#2f5241"/>
+                            <text x="56" y="21" text-anchor="middle" fill="#1c1917" font-size="14" font-weight="bold" font-family="Noto Serif TC, serif" letter-spacing="2">日常巷口</text>
+                        </g>
+                        <g transform="translate(235,108)">
+                            <rect x="0" y="0" width="380" height="170" rx="10" fill="#e8dfc8" stroke="#2d4a3e" stroke-width="3"/>
+                            <rect x="0" y="96" width="380" height="74" rx="4" fill="#2f664f"/>
+                            <rect x="34" y="22" width="76" height="146" rx="4" fill="#fef3c7" opacity="0.92" stroke="#3f2d21" stroke-width="3"/>
+                            <rect x="44" y="34" width="56" height="132" fill="#fde68a" opacity="0.45"/>
+                            <rect x="138" y="24" width="110" height="62" rx="5" fill="#fef08a" opacity="0.9" stroke="#3f2d21" stroke-width="3"/>
+                            <g transform="translate(166,34)">
+                                <circle cx="24" cy="14" r="11" fill="#272025"/>
+                                <path d="M10,32 Q24,25 38,32 L42,52 L6,52 Z" fill="#dfd3be"/>
+                                <path d="M36,34 L48,18" stroke="#dfd3be" stroke-width="5" stroke-linecap="round"/>
+                                <circle cx="49" cy="15" r="4" fill="#f3d2b3"/>
+                            </g>
+                            <rect x="268" y="24" width="90" height="62" rx="5" fill="#fef08a" opacity="0.72" stroke="#3f2d21" stroke-width="3"/>
+                        </g>
+                        <rect x="0" y="274" width="640" height="86" fill="#423a46"/>
+                        <rect x="0" y="274" width="640" height="6" fill="#59505e"/>
+                        <rect x="0" y="294" width="640" height="5" fill="#eab308" opacity="0.8"/>
+                    </svg>`
+            }
+        };
+
+        /* =====================================================================
+           2-B. 100% 無縫右向左移動的「窗外黃昏山坡與老房子」備用建構函式
+           ===================================================================== */
+        function renderMovingHillsideWindow(container) {
+            container.innerHTML = '';
+            const root = document.createElement('div');
+            root.className = 'relative w-full h-full overflow-hidden bg-[#2c1b12]';
+
+            const windowMask = document.createElement('div');
+            windowMask.className = 'absolute inset-x-[7.5%] top-[8%] bottom-[14%] overflow-hidden rounded-lg z-[1]';
+
+            const seamlessTileSvg = `
+                <svg viewBox="0 0 800 320" preserveAspectRatio="none" class="w-1/2 h-full shrink-0 block">
+                    <path d="M0,180 C200,135 600,215 800,180 L800,320 L0,320 Z" fill="#4b3252" opacity="0.88"/>
+                    <path d="M0,225 C180,195 360,248 560,210 C680,188 740,218 800,225 L800,320 L0,320 Z" fill="#31243b"/>
+                    <path d="M0,278 C250,272 550,284 800,278 L800,320 L0,320 Z" fill="#211929"/>
+                    <path d="M0,295 C260,292 540,298 800,295" stroke="#5a4763" stroke-width="2" fill="none" opacity="0.45"/>
+                    <circle cx="85" cy="218" r="24" fill="#231a2c"/>
+                    <circle cx="112" cy="224" r="18" fill="#231a2c"/>
+                    <circle cx="385" cy="222" r="26" fill="#21192a"/>
+                    <circle cx="415" cy="228" r="19" fill="#21192a"/>
+                    <circle cx="695" cy="212" r="25" fill="#231a2c"/>
+                    <circle cx="725" cy="218" r="17" fill="#231a2c"/>
+                    <g transform="translate(155,182)">
+                        <polygon points="0,30 50,4 100,30" fill="#1b1421"/>
+                        <rect x="10" y="30" width="80" height="58" fill="#2b2033"/>
+                        <rect x="22" y="44" width="20" height="18" rx="2" fill="#fde68a"/>
+                        <rect x="54" y="44" width="16" height="18" rx="2" fill="#fcd34d" opacity="0.85"/>
+                        <rect x="22" y="44" width="20" height="18" rx="2" fill="#fef08a" opacity="0.35"/>
+                    </g>
+                    <g transform="translate(475,190)">
+                        <polygon points="0,26 45,2 90,26" fill="#18121f"/>
+                        <rect x="8" y="26" width="74" height="54" fill="#261c2e"/>
+                        <rect x="20" y="38" width="18" height="16" rx="2" fill="#fef08a"/>
+                        <rect x="48" y="38" width="14" height="16" rx="2" fill="#fde047" opacity="0.72"/>
+                    </g>
+                    <g transform="translate(315,212)">
+                        <rect x="0" y="10" width="3" height="62" fill="#18121f"/>
+                        <circle cx="1.5" cy="10" r="4.5" fill="#fef08a"/>
+                        <circle cx="1.5" cy="10" r="18" fill="#fde047" opacity="0.22"/>
+                    </g>
+                    <g transform="translate(635,208)">
+                        <rect x="0" y="10" width="3" height="66" fill="#18121f"/>
+                        <circle cx="1.5" cy="10" r="4.5" fill="#fef08a"/>
+                        <circle cx="1.5" cy="10" r="18" fill="#fde047" opacity="0.22"/>
+                    </g>
+                    <rect x="288" y="56" width="5" height="224" fill="#18121f"/>
+                    <rect x="272" y="70" width="37" height="4" fill="#18121f"/>
+                    <rect x="678" y="56" width="5" height="224" fill="#18121f"/>
+                    <rect x="662" y="70" width="37" height="4" fill="#18121f"/>
+                    <path d="M0,68 Q200,90 400,68 T800,68" stroke="#18121f" stroke-width="1.6" fill="none" opacity="0.75"/>
+                    <path d="M0,82 Q200,104 400,82 T800,82" stroke="#18121f" stroke-width="1.2" fill="none" opacity="0.5"/>
+                </svg>
+            `;
+
+            const fallbackPanorama = document.createElement('div');
+            fallbackPanorama.className = 'w-full h-full relative';
+            fallbackPanorama.innerHTML = `
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, #2d234a 0%, #9f4c54 48%, #e68c58 82%, #f7c782 100%);"></div>
+                <div class="scenery-track relative z-[1]">
+                    ${seamlessTileSvg}
+                    ${seamlessTileSvg}
+                </div>
+            `;
+            windowMask.appendChild(fallbackPanorama);
+
+            const testImg = new Image();
+            testImg.src = 'images/hillside.jpg';
+            testImg.onload = () => {
+                windowMask.innerHTML = `
+                    <div class="scenery-track-img">
+                        <img src="images/hillside.jpg" alt="黃昏山坡" class="w-1/4 h-full object-cover shrink-0 block" />
+                        <img src="images/hillside.jpg" alt="黃昏山坡" class="w-1/4 h-full object-cover shrink-0 block -scale-x-100" />
+                        <img src="images/hillside.jpg" alt="黃昏山坡" class="w-1/4 h-full object-cover shrink-0 block" />
+                        <img src="images/hillside.jpg" alt="黃昏山坡" class="w-1/4 h-full object-cover shrink-0 block -scale-x-100" />
+                    </div>
+                `;
+            };
+
+            root.appendChild(windowMask);
+
+            const frameOverlay = document.createElement('div');
+            frameOverlay.className = 'absolute inset-0 pointer-events-none z-[3]';
+            frameOverlay.innerHTML = `
+                <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="none">
+                    <rect x="0" y="0" width="640" height="30" fill="#4b3224"/>
+                    <rect x="0" y="308" width="640" height="52" fill="#4b3224"/>
+                    <rect x="0" y="0" width="50" height="360" fill="#4b3224"/>
+                    <rect x="590" y="0" width="50" height="360" fill="#4b3224"/>
+                    <rect x="48" y="28" width="544" height="282" rx="8" fill="none" stroke="#291911" stroke-width="8"/>
+                    <line x1="48" y1="312" x2="592" y2="312" stroke="#75523d" stroke-width="3"/>
+                    <path d="M52 340 Q320 326 588 340 L588 360 L52 360 Z" fill="#2d5a46"/>
+                </svg>
+            `;
+            root.appendChild(frameOverlay);
+            container.appendChild(root);
+        }
+
+        /* =====================================================================
+           2-B2. 終點站進站影片運鏡：由右向左單次通過平交道，緩慢減速開進車站月台停靠
+           ===================================================================== */
+        function renderMovingCrossingWindow(container) {
+            container.innerHTML = '';
+            const root = document.createElement('div');
+            root.className = 'relative w-full h-full overflow-hidden bg-[#2c1b12]';
+
+            const windowMask = document.createElement('div');
+            windowMask.className = 'absolute inset-x-[7.5%] top-[8%] bottom-[14%] overflow-hidden rounded-lg z-[1]';
+
+            windowMask.innerHTML = `
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, #13162b 0%, #2a284b 58%, #634055 100%);"></div>
+                <div class="arrival-track relative z-[1]">
+                    <svg viewBox="0 0 1800 320" preserveAspectRatio="none" class="w-full h-full block">
+                        <circle cx="140" cy="46" r="1.5" fill="#fef9c3" opacity="0.8"/>
+                        <circle cx="480" cy="36" r="1.8" fill="#fef9c3" opacity="0.7"/>
+                        <circle cx="920" cy="52" r="1.5" fill="#fef9c3" opacity="0.8"/>
+                        <circle cx="1360" cy="40" r="1.6" fill="#fef9c3" opacity="0.75"/>
+                        <circle cx="1640" cy="56" r="1.4" fill="#fef9c3" opacity="0.65"/>
+
+                        <path d="M0,224 L95,224 L95,158 L195,158 L195,224 L315,224 L315,172 L435,172 L435,224 L585,224 L585,268 L0,268 Z" fill="#1c182c"/>
+                        <rect x="118" y="178" width="22" height="20" rx="2" fill="#fde68a" opacity="0.9"/>
+                        <rect x="152" y="178" width="18" height="20" rx="2" fill="#fcd34d" opacity="0.72"/>
+                        <rect x="342" y="190" width="24" height="18" rx="2" fill="#fef08a" opacity="0.85"/>
+                        <rect x="382" y="190" width="18" height="18" rx="2" fill="#fde68a" opacity="0.6"/>
+                        <rect x="255" y="152" width="4" height="116" fill="#141120"/>
+                        <circle cx="257" cy="152" r="5" fill="#fef08a"/>
+                        <circle cx="257" cy="152" r="24" fill="#fde047" opacity="0.22"/>
+                        <path d="M0,88 Q300,112 620,88 T1240,86" stroke="#181224" stroke-width="1.5" fill="none" opacity="0.65"/>
+
+                        <path d="M620,232 L710,232 L710,185 L780,185 L780,232 L1120,232 L1120,268 L620,268 Z" fill="#1a1628"/>
+                        <rect x="728" y="200" width="18" height="16" rx="2" fill="#fde68a" opacity="0.75"/>
+                        <g transform="translate(805,112)">
+                            <rect x="26" y="16" width="10" height="145" fill="#eab308"/>
+                            <rect x="26" y="42" width="10" height="16" fill="#18181b"/>
+                            <rect x="26" y="76" width="10" height="16" fill="#18181b"/>
+                            <rect x="26" y="110" width="10" height="16" fill="#18181b"/>
+                            <line x1="8" y1="22" x2="54" y2="54" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="54" y1="22" x2="8" y2="54" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="14" cy="72" r="8" fill="#ef4444" class="blink-red-a"/>
+                            <circle cx="48" cy="72" r="8" fill="#ef4444" class="blink-red-b"/>
+                            <circle cx="14" cy="72" r="18" fill="#ef4444" opacity="0.22" class="blink-red-a"/>
+                            <circle cx="48" cy="72" r="18" fill="#ef4444" opacity="0.22" class="blink-red-b"/>
+                            <line x1="-88" y1="115" x2="148" y2="115" stroke="#facc15" stroke-width="7"/>
+                            <line x1="-88" y1="115" x2="148" y2="115" stroke="#18181b" stroke-width="7" stroke-dasharray="14 14"/>
+                        </g>
+                        <rect x="1065" y="165" width="5" height="103" fill="#18181b"/>
+                        <rect x="1058" y="150" width="19" height="34" rx="5" fill="#27272a"/>
+                        <circle cx="1067.5" cy="173" r="4.5" fill="#4ade80"/>
+                        <circle cx="1067.5" cy="173" r="12" fill="#4ade80" opacity="0.25"/>
+
+                        <rect x="0" y="268" width="1200" height="52" fill="#141222"/>
+
+                        <path d="M1200,228 L1310,228 L1310,175 L1430,175 L1430,228 L1610,228 L1610,185 L1735,185 L1735,228 L1800,228 L1800,254 L1200,254 Z" fill="#1e1a2e"/>
+                        <rect x="1335" y="192" width="20" height="18" rx="2" fill="#fde68a" opacity="0.75"/>
+                        <rect x="1645" y="200" width="22" height="16" rx="2" fill="#fde68a" opacity="0.65"/>
+
+                        <polygon points="1210,74 1800,74 1800,98 1225,98" fill="#3a261c"/>
+                        <rect x="1220" y="96" width="580" height="8" fill="#523728"/>
+                        <rect x="1265" y="98" width="14" height="156" fill="#462e22"/>
+                        <rect x="1505" y="98" width="14" height="156" fill="#462e22"/>
+                        <rect x="1735" y="98" width="14" height="156" fill="#462e22"/>
+
+                        <g transform="translate(1385,104)">
+                            <line x1="0" y1="0" x2="0" y2="20" stroke="#241711" stroke-width="2.5"/>
+                            <path d="M-14,24 Q0,14 14,24 Z" fill="#2d201a"/>
+                            <circle cx="0" cy="26" r="6" fill="#fef08a"/>
+                            <circle cx="0" cy="28" r="46" fill="#fde68a" opacity="0.22"/>
+                        </g>
+                        <g transform="translate(1620,104)">
+                            <line x1="0" y1="0" x2="0" y2="20" stroke="#241711" stroke-width="2.5"/>
+                            <path d="M-14,24 Q0,14 14,24 Z" fill="#2d201a"/>
+                            <circle cx="0" cy="26" r="6" fill="#fef08a"/>
+                            <circle cx="0" cy="28" r="46" fill="#fde68a" opacity="0.22"/>
+                        </g>
+
+                        <g transform="translate(1445,112)">
+                            <line x1="22" y1="-8" x2="22" y2="0" stroke="#1f1612" stroke-width="2"/>
+                            <line x1="112" y1="-8" x2="112" y2="0" stroke="#1f1612" stroke-width="2"/>
+                            <rect x="0" y="0" width="134" height="44" rx="5" fill="#fbf5e6" stroke="#2f5241" stroke-width="3"/>
+                            <rect x="0" y="34" width="134" height="10" rx="2" fill="#2f5241"/>
+                            <text x="67" y="25" text-anchor="middle" fill="#1c1917" font-size="16" font-weight="bold" font-family="Noto Serif TC, serif" letter-spacing="3">日常巷口</text>
+                        </g>
+
+                        <g transform="translate(1575,212)">
+                            <rect x="0" y="0" width="115" height="10" rx="2" fill="#784c32"/>
+                            <rect x="0" y="16" width="115" height="8" rx="2" fill="#8f5c3d"/>
+                            <rect x="12" y="10" width="6" height="32" fill="#4a2e1d"/>
+                            <rect x="97" y="10" width="6" height="32" fill="#4a2e1d"/>
+                        </g>
+
+                        <rect x="1200" y="252" width="600" height="68" fill="#443c47"/>
+                        <rect x="1200" y="252" width="600" height="6" fill="#5b525f"/>
+                        <rect x="1200" y="274" width="600" height="5" fill="#eab308" opacity="0.82"/>
+                    </svg>
+                </div>
+            `;
+            root.appendChild(windowMask);
+
+            const frameOverlay = document.createElement('div');
+            frameOverlay.className = 'absolute inset-0 pointer-events-none z-[3]';
+            frameOverlay.innerHTML = `
+                <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="none">
+                    <rect x="0" y="0" width="640" height="30" fill="#4b3224"/>
+                    <rect x="0" y="308" width="640" height="52" fill="#4b3224"/>
+                    <rect x="0" y="0" width="50" height="360" fill="#4b3224"/>
+                    <rect x="590" y="0" width="50" height="360" fill="#4b3224"/>
+                    <rect x="48" y="28" width="544" height="282" rx="8" fill="none" stroke="#291911" stroke-width="8"/>
+                    <line x1="48" y1="312" x2="592" y2="312" stroke="#75523d" stroke-width="3"/>
+                    <path d="M52 340 Q320 326 588 340 L588 360 L52 360 Z" fill="#2d5a46"/>
+                </svg>
+            `;
+            root.appendChild(frameOverlay);
+            container.appendChild(root);
+        }
+
+        /* =====================================================================
+           2-C. 手繪吉卜力風紅豆餅（車輪餅）互動 SVG（完整 vs 掰開一人一半剖面）
+           ===================================================================== */
+        function getRedBeanCakesSvg(isSplit) {
+            if (!isSplit) {
+                return `
+                    <svg viewBox="0 0 280 140" class="w-60 sm:w-64 h-auto drop-shadow-lg">
+                        <defs>
+                            <linearGradient id="cakeCrust" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="55%" stop-color="#d97706"/>
+                                <stop offset="100%" stop-color="#92400e"/>
+                            </linearGradient>
+                            <linearGradient id="cakeSide" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#92400e"/>
+                                <stop offset="50%" stop-color="#b45309"/>
+                                <stop offset="100%" stop-color="#78350f"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M46,66 L234,66 L218,128 L62,128 Z" fill="#d4a373" stroke="#9c6644" stroke-width="2.2"/>
+                        <path d="M46,66 L86,80 L194,80 L234,66" fill="#e6ccb2" opacity="0.65"/>
+
+                        <g transform="translate(62,24)">
+                            <ellipse cx="42" cy="40" rx="39" ry="18" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                            <path d="M8,36 L8,54 A34,15 0 0,0 76,54 L76,36 Z" fill="url(#cakeSide)" stroke="#78350f" stroke-width="1.5"/>
+                            <ellipse cx="42" cy="36" rx="34" ry="15" fill="url(#cakeCrust)" stroke="#92400e" stroke-width="1.8"/>
+                            <ellipse cx="42" cy="34" rx="24" ry="9" fill="#fbbf24" opacity="0.45"/>
+                            <ellipse cx="35" cy="34" rx="2.4" ry="1.3" fill="#292524" transform="rotate(-15 35 34)"/>
+                            <ellipse cx="43" cy="32" rx="2.4" ry="1.3" fill="#292524" transform="rotate(12 43 32)"/>
+                            <ellipse cx="49" cy="35" rx="2.4" ry="1.3" fill="#292524" transform="rotate(-8 49 35)"/>
+                            <text x="42" y="84" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="bold">紅豆</text>
+                        </g>
+
+                        <g transform="translate(134,26)">
+                            <ellipse cx="42" cy="40" rx="39" ry="18" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                            <path d="M8,36 L8,54 A34,15 0 0,0 76,54 L76,36 Z" fill="url(#cakeSide)" stroke="#78350f" stroke-width="1.5"/>
+                            <ellipse cx="42" cy="36" rx="34" ry="15" fill="url(#cakeCrust)" stroke="#92400e" stroke-width="1.8"/>
+                            <ellipse cx="42" cy="34" rx="24" ry="9" fill="#fde047" opacity="0.5"/>
+                            <text x="42" y="84" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="bold">奶油</text>
+                        </g>
+                    </svg>
+                `;
+            }
+            return `
+                <svg viewBox="0 0 280 140" class="w-60 sm:w-64 h-auto drop-shadow-lg">
+                    <defs>
+                        <linearGradient id="halfCrust" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <linearGradient id="redBeanFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#7f1d2d"/>
+                            <stop offset="100%" stop-color="#4c0d17"/>
+                        </linearGradient>
+                        <linearGradient id="custardFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="100%" stop-color="#facc15"/>
+                        </linearGradient>
+                    </defs>
+
+                    <g transform="translate(18,30)">
+                        <path d="M8,52 C8,14 96,14 96,52 L96,64 C96,74 8,74 8,64 Z" fill="url(#halfCrust)" stroke="#78350f" stroke-width="2.2"/>
+                        <path d="M15,52 C15,24 89,24 89,52 L89,61 C89,67 15,67 15,61 Z" fill="#fde68a"/>
+                        <path d="M19,53 C19,30 85,30 85,53 C85,63 19,63 19,53 Z" fill="url(#redBeanFill)"/>
+                        <ellipse cx="36" cy="48" rx="6" ry="4" fill="#991b2f" opacity="0.85"/>
+                        <ellipse cx="52" cy="44" rx="6.5" ry="4.2" fill="#881326" opacity="0.9"/>
+                        <ellipse cx="68" cy="49" rx="5.5" ry="3.8" fill="#991b2f" opacity="0.85"/>
+                        <ellipse cx="45" cy="54" rx="5" ry="3.2" fill="#5c111e"/>
+                        <path d="M32,45 Q52,37 72,46" stroke="#fda4af" stroke-width="1.5" fill="none" opacity="0.38" stroke-linecap="round"/>
+                        <text x="52" y="92" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="bold">半顆紅豆</text>
+                    </g>
+
+                    <text x="140" y="72" text-anchor="middle" fill="#fcd34d" font-size="20" font-weight="bold">+</text>
+
+                    <g transform="translate(158,30)">
+                        <path d="M8,52 C8,14 96,14 96,52 L96,64 C96,74 8,74 8,64 Z" fill="url(#halfCrust)" stroke="#78350f" stroke-width="2.2"/>
+                        <path d="M15,52 C15,24 89,24 89,52 L89,61 C89,67 15,67 15,61 Z" fill="#fef3c7"/>
+                        <path d="M19,53 C19,30 85,30 85,53 C85,63 19,63 19,53 Z" fill="url(#custardFill)"/>
+                        <path d="M30,44 Q52,36 74,45" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.68" stroke-linecap="round"/>
+                        <path d="M38,54 Q54,58 70,53" stroke="#eab308" stroke-width="1.8" fill="none" opacity="0.55" stroke-linecap="round"/>
+                        <text x="52" y="92" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="bold">半顆奶油</text>
+                    </g>
+                </svg>
+            `;
+        }
+
+        /* =====================================================================
+           3. 狀態與客製化結果資料
+           ===================================================================== */
+        let state = {
+            shoulderState: '',
+            bodyState: 'blank', // dry_lips | sore_feet | tired_eyes | blank
+            stance: 'still',    // care | guard | still
+            scores: { care: 20, guard: 20, still: 20 },
+            ticketNote: ''
+        };
+
+        function addScore(type, pts = 18) {
+            if (!state.scores) state.scores = { care: 20, guard: 20, still: 20 };
+            if (state.scores[type] !== undefined) state.scores[type] += pts;
+        }
+
+        let phoneAlertInterval = null;
+
+        const BODY_PRESCRIPTIONS = {
+            dry_lips: '回家後先不滑手機，倒一杯溫開水慢慢喝完，感受水從嘴唇滑進喉嚨的溫潤感。',
+            sore_feet: '洗完熱水澡後，把雙腳稍微墊高或用熱水多沖腳踝三十秒，謝謝今天走了一整天的自己。',
+            tired_eyes: '今晚睡前用溫熱的毛巾敷在眼睛上兩分鐘，讓緊繃的眉心與太陽穴真正關機。',
+            blank: '今晚允許自己什麼生產力都不追求，找個舒服的姿勢發呆五分鐘，單純聽聽窗外的夜晚。'
+        };
+
+        const PROFILES = {
+            care: {
+                title: '習慣先顧好別人的撐場旅人',
+                oneLiner: '你總是把大家的期待扛在肩上，卻常常忘了自己也需要坐下來喘口氣。',
+                body: '一整天下來，你的大腦就像開著十幾個分頁的筆電，即使已經下班，還是會下意識確認還有沒有漏接的訊息。\n\n這不是你的錯，而是你一直很努力想把事情做好。今晚抵達終點站後，試著把「可靠的大人」先掛在衣架上，讓自己單純當個有點累、需要熱食和休息的普通人吧。'
+            },
+            guard: {
+                title: '把疲憊收在安靜角落的守望者',
+                oneLiner: '你用理性與距離保護著耗電的自己，其實心裡只是很想好好安靜一下。',
+                body: '面對讓人煩躁的訊息和耗能的應對，你習慣把情緒先收起來、等回到安全的地方再慢慢消化。\n\n這份界線其實保護了你很多次。今晚不需要強迫自己一定要多有活力，只要允許自己在熱騰騰的香氣和微風裡，稍微卸下一點防備，就已經很棒了。'
+            },
+            still: {
+                title: '懂得在黃昏裡留白的感官散步者',
+                oneLiner: '即使今天過得很重，你依然保留著感受微風、晚霞與熱食物的能力。',
+                body: '在步調快得讓人喘不過氣的日常裡，你還記得怎麼停下來看窗外的光影、怎麼單純享受一口剛烤好的紅豆餅。\n\n這份能把自己拉回五感當下的直覺，是非常珍貴的自我修復力。帶著這份餘溫回家吧，今晚值得睡個好覺。'
+            }
+        };
+
+        /* =====================================================================
+           4. DOM 工具函式（含 MP4 自動偵測、靜音循環與無縫降級機制）
+           ===================================================================== */
+        const $ = id => document.getElementById(id);
+
+        function showToast(msg) {
+            const box = $('toast-box');
+            box.textContent = msg;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function showScreen(name) {
+            ['home', 'stage', 'result'].forEach(s => {
+                $(`screen-${s}`).classList.toggle('hidden', s !== name);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setTheme(themeClass, isLight = false) {
+            document.body.className = `${themeClass} min-h-screen flex flex-col selection:bg-amber-400/30`;
+            const card = $('narrative-card');
+            if (isLight) {
+                card.className = 'rounded-3xl p-5 sm:p-6 shadow-xl border transition-all duration-700 bg-white/85 backdrop-blur-md border-slate-300 text-slate-800';
+                $('speaker-tag').className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700';
+            } else {
+                card.className = 'rounded-3xl p-5 sm:p-6 shadow-xl border transition-all duration-700 bg-white/10 backdrop-blur-md border-white/15 text-slate-50';
+                $('speaker-tag').className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+            }
+        }
+
+        function setProgress(pct) {
+            $('progress-bar').style.width = `${pct}%`;
+        }
+
+        function setHud(title, sub) {
+            $('hud-title').textContent = title;
+            $('hud-sub').textContent = sub;
+            $('hud-location').classList.remove('opacity-0');
+        }
+
+        function attachVideoIfAvailable(container, key) {
+            const videoSrc = VIDEO_MAP[key];
+            if (!videoSrc) return;
+
+            const vid = document.createElement('video');
+            vid.src = videoSrc;
+            vid.muted = true;
+            vid.loop = true;
+            vid.autoplay = true;
+            vid.playsInline = true;
+            vid.setAttribute('muted', '');
+            vid.setAttribute('playsinline', '');
+            vid.setAttribute('webkit-playsinline', '');
+            vid.preload = 'auto';
+            vid.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 z-[6] pointer-events-none';
+
+            vid.addEventListener('loadeddata', () => {
+                vid.play().catch(() => {});
+                vid.classList.remove('opacity-0');
+                vid.classList.add('opacity-100');
+            });
+            vid.addEventListener('error', () => {
+                vid.remove();
+            });
+
+            container.appendChild(vid);
+        }
+
+        function renderVisualInto(container, key, enableKenBurns = true) {
+            container.classList.add('relative');
+
+            if (key === 'hillside_moving') {
+                renderMovingHillsideWindow(container);
+                attachVideoIfAvailable(container, key);
+                return;
+            }
+            if (key === 'crossing_moving') {
+                renderMovingCrossingWindow(container);
+                return;
+            }
+
+            const v = VISUALS[key] || VISUALS.intro_1;
+            container.innerHTML = '';
+
+            // 1) 先渲染內建 SVG（零等待、零破圖）
+            const fallbackLayer = document.createElement('div');
+            fallbackLayer.className = `w-full h-full ${enableKenBurns ? 'animate-ken-burns' : ''}`;
+            fallbackLayer.innerHTML = v.svg;
+            container.appendChild(fallbackLayer);
+
+            // 2) 若有靜態插圖 images/*.jpg，載入後柔和疊加
+            if (v.img) {
+                const img = new Image();
+                img.src = v.img;
+                img.alt = key;
+                img.className = `absolute inset-0 w-full h-full object-cover z-[2] ${enableKenBurns ? 'animate-ken-burns' : ''}`;
+                img.onload = () => {
+                    container.appendChild(img);
+                };
+            }
+
+            // 3) 若有對應 MP4 動畫 videos/*.mp4，載入完成後自動靜音循環淡入於最上層
+            attachVideoIfAvailable(container, key);
+        }
+
+        function setVisual(key, badgeText, onTram = false) {
+            renderVisualInto($('visual-content'), key, true);
+            $('visual-badge').textContent = badgeText;
+            const frame = $('visual-frame');
+            frame.classList.toggle('tram-sway', onTram);
+        }
+
+        function setNarrative(speaker, time, text) {
+            $('speaker-tag').textContent = speaker;
+            $('time-tag').textContent = time;
+            const el = $('narrative-text');
+            el.classList.remove('animate-fade-up');
+            void el.offsetWidth;
+            el.textContent = text;
+            el.classList.add('animate-fade-up');
+        }
+
+        function revealBottomArea(buildFn, delayMs = 550) {
+            const area = $('bottom-interaction');
+            area.style.opacity = '0';
+            area.innerHTML = '';
+            setTimeout(() => {
+                buildFn(area);
+                area.style.opacity = '1';
+                area.classList.remove('animate-fade-up');
+                void area.offsetWidth;
+                area.classList.add('animate-fade-up');
+            }, delayMs);
+        }
+
+        function createContinueBtn(label, onClick) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400/95 to-orange-400/95 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer';
+            btn.textContent = label;
+            btn.addEventListener('click', () => {
+                sound.playClick();
+                onClick();
+            });
+            return btn;
+        }
+
+        function createChoiceBtn(label, onClick, isLight = false) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = isLight
+                ? 'w-full text-left py-3.5 px-5 rounded-2xl bg-white/90 hover:bg-white active:scale-[0.99] text-slate-800 font-medium text-sm sm:text-[15px] border border-slate-300 shadow-sm transition-all cursor-pointer'
+                : 'w-full text-left py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-[0.99] text-amber-50 font-medium text-sm sm:text-[15px] border border-white/15 backdrop-blur-sm transition-all cursor-pointer';
+            btn.textContent = label;
+            btn.addEventListener('click', () => {
+                sound.playClick();
+                onClick();
+            });
+            return btn;
+        }
+
+        function playActTransition(title, sub, nextFn) {
+            const ov = $('transition-overlay');
+            $('trans-title').textContent = title;
+            $('trans-sub').textContent = sub;
+            ov.classList.remove('opacity-0', 'pointer-events-none');
+            ov.classList.add('opacity-100');
+            setTimeout(() => {
+                nextFn();
+                setTimeout(() => {
+                    ov.classList.remove('opacity-100');
+                    ov.classList.add('opacity-0', 'pointer-events-none');
+                }, 450);
+            }, 1550);
+        }
+
+        function stopPhoneAlerts() {
+            if (phoneAlertInterval) {
+                clearInterval(phoneAlertInterval);
+                phoneAlertInterval = null;
+            }
+        }
+
+        function initDustParticles() {
+            const layer = $('dust-layer');
+            layer.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const p = document.createElement('div');
+                p.className = 'dust-particle';
+                const size = 3 + Math.random() * 5;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `${25 + Math.random() * 75}%`;
+                p.style.animationDuration = `${8 + Math.random() * 10}s`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                layer.appendChild(p);
+            }
+        }
+
+        /* =====================================================================
+           5. 序幕：17:28 辦公室窒息感 → 長按闔上筆電 → 肩膀覺察 → 月台進站廣播
+           ===================================================================== */
+        function runPrologueStress() {
+            stopPhoneAlerts();
+            sound.stopBgm();
+            sound.stopRailLoop();
+            sound.stopNatureAmbience();
+
+            state.scores = { care: 20, guard: 20, still: 20 };
+            state.ticketNote = '';
+
+            showScreen('stage');
+            setTheme('bg-stress', true);
+            setHud('序幕：17:28', '夕暮れ前');
+            setProgress(6);
+            setVisual('office', '🏢 17:28 · 辦公室', false);
+            setNarrative('旁白', '17:28', '剛結束一整天讓人耗電的會議與應對，太陽穴微微發脹，心裡有一股說不上來的躁。');
+
+            revealBottomArea(area => {
+                const laptopCard = document.createElement('div');
+                laptopCard.className = 'rounded-2xl bg-slate-900 text-white p-4 border-2 border-slate-700 shadow-lg space-y-2.5 transition-all duration-500';
+                laptopCard.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                            <span class="ml-1 text-slate-300">工作筆電 · 17:28</span>
+                        </div>
+                        <span>未讀訊息持續跳出</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center text-xs font-bold">L</span>
+                            <div>
+                                <div class="text-xs font-semibold">LINE / 工作群組</div>
+                                <div class="text-[11px] text-slate-300">「這個今天下班前可以先看一下嗎？」</div>
+                            </div>
+                        </div>
+                        <span id="line-badge" class="px-2 py-0.5 rounded-full bg-red-500 text-white text-xs font-bold">3</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-500/15 border border-red-400/30">
+                        <div class="text-xs text-red-200">📞 未接來電（2）：主管、客戶</div>
+                        <span class="text-[10px] text-red-300">剛剛</span>
+                    </div>
+                `;
+                area.appendChild(laptopCard);
+
+                const holdBtn = document.createElement('button');
+                holdBtn.type = 'button';
+                holdBtn.className = 'relative w-full py-4 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm sm:text-base overflow-hidden select-none touch-none shadow-md cursor-pointer';
+                holdBtn.innerHTML = `
+                    <div id="laptop-progress" class="absolute inset-y-0 left-0 bg-amber-400/90 transition-all duration-75" style="width: 0%;"></div>
+                    <span class="relative z-10">長按：闔上筆電螢幕</span>
+                `;
+                area.appendChild(holdBtn);
+
+                const counts = ['3', '7', '12'];
+                let cIdx = 0;
+                const triggerAlert = () => {
+                    sound.playPhoneAlert();
+                    laptopCard.classList.remove('phone-buzz');
+                    void laptopCard.offsetWidth;
+                    laptopCard.classList.add('phone-buzz');
+                    cIdx = Math.min(counts.length - 1, cIdx + 1);
+                    const badge = laptopCard.querySelector('#line-badge');
+                    if (badge) badge.textContent = counts[cIdx];
+                };
+                setTimeout(triggerAlert, 600);
+                phoneAlertInterval = setInterval(triggerAlert, 2400);
+
+                let holdTimer = null;
+                let elapsed = 0;
+                let done = false;
+
+                const startHold = e => {
+                    e.preventDefault();
+                    if (done) return;
+                    elapsed = 0;
+                    holdTimer = setInterval(() => {
+                        elapsed += 50;
+                        const pct = Math.min(100, (elapsed / 1400) * 100);
+                        holdBtn.querySelector('#laptop-progress').style.width = `${pct}%`;
+                        if (elapsed >= 1400) {
+                            clearInterval(holdTimer);
+                            done = true;
+                            stopPhoneAlerts();
+                            laptopCard.style.transform = 'scaleY(0.12)';
+                            laptopCard.style.opacity = '0.2';
+                            sound.playLaptopClose();
+                            setTimeout(() => sound.playExhale(1.8), 180);
+                            setTimeout(runBodyCheck1, 550);
+                        }
+                    }, 50);
+                };
+
+                const cancelHold = () => {
+                    if (done) return;
+                    if (holdTimer) clearInterval(holdTimer);
+                    holdBtn.querySelector('#laptop-progress').style.width = '0%';
+                };
+
+                holdBtn.addEventListener('pointerdown', startHold);
+                holdBtn.addEventListener('pointerup', cancelHold);
+                holdBtn.addEventListener('pointerleave', cancelHold);
+                holdBtn.addEventListener('pointercancel', cancelHold);
+            }, 550);
+        }
+
+        function runBodyCheck1() {
+            setTheme('bg-dusk', false);
+            sound.startBgm();
+            setProgress(14);
+            setVisual('office', '🌇 17:29 · 世界安靜了一秒', false);
+            setNarrative('旁白', '17:29', '筆電螢幕闔上，刺眼的白光與通知聲戛然而止。\n\n先別急著起身收拾東西。停個幾秒，感覺一下你現在的身體——你的肩膀，是不是還偷偷聳著？');
+
+            const opts = [
+                { label: '真的耶，我現在放下來一點', type: 'still', reply: '肩膀往下沉了一公分，連帶著背好像也沒那麼緊了。' },
+                { label: '肩膀還好，但眉頭好像皺著', type: 'care', reply: '試著把眉心微微鬆開，今天真的撐太久了。' },
+                { label: '其實沒什麼感覺，就是很累', type: 'guard', reply: '累到連緊繃都麻木了，也是身體在提醒你該收工了。' }
+            ];
+
+            revealBottomArea(area => {
+                opts.forEach(o => {
+                    area.appendChild(createChoiceBtn(o.label, () => {
+                        state.shoulderState = o.label;
+                        addScore(o.type, 16);
+                        setNarrative('旁白', '17:29', o.reply);
+                        revealBottomArea(a2 => {
+                            a2.appendChild(createContinueBtn('起身背起包包，準備下班 ▸', runDeparture1));
+                        }, 550);
+                    }));
+                });
+            }, 550);
+        }
+
+        function runDeparture1() {
+            setProgress(20);
+            sound.startNatureAmbience(false);
+            setVisual('intro_1', '🌇 17:30 · 走出大樓', false);
+            setNarrative('旁白', '17:30', '你起身背起包包，走出冷氣開得很強的大樓。傍晚微涼的風吹在臉上，天色已經轉成橘紫色。');
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('走向車站月台 ▸', runDeparture2));
+            }, 550);
+        }
+
+        function runDeparture2() {
+            setProgress(26);
+            sound.playStationBroadcast(true);
+            setTimeout(() => sound.playDepartureAnnouncement(), 1350);
+            setTimeout(() => sound.playDoorAction('open'), 2200);
+            setVisual('intro_1', '🚉 17:31 · 黃昏月台', false);
+            setNarrative('旁白', '17:31', '📢 月台廣播：「列車即將發車，請還沒上車的旅客儘速上車。」\n\n傍晚五點半，隔壁月台的快車擠滿了人。這班慢車剛好進站，車廂裡亮著暖黃色的燈。心裡突然有種好像跟平常不太一樣的感覺，但實在太累了，車上又難得有空位，就趕緊上了車。');
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('走進車廂', () => {
+                    sound.stopNatureAmbience();
+                    sound.playDoorAction('close');
+                    playActTransition('時間暫停的車廂', '微霧の車窓', runAct1Boarded);
+                }));
+            }, 550);
+        }
+
+        /* =====================================================================
+           6. 第一站：時間暫停的車廂 → 抹霧車窗 → 身體掃描 #2 → 窗外黃昏山坡與老房子
+           ===================================================================== */
+        function runAct1Boarded() {
+            setTheme('bg-tram', false);
+            setHud('第一站・時間暫停的車廂', '微霧の車窓');
+            setProgress(34);
+            sound.startRailLoop();
+            setVisual('intro_2', '🚃 17:32 · 復古車廂', true);
+            setNarrative('旁白', '17:32', '車門滑上後，外頭城市的喧囂瞬間被隔絕。你瞥見月台的時鐘好像停在 17:32，列車駛進一段安靜得像時間暫停的黃昏裡。\n\n你靠窗坐下，斜對面坐著一個穿米色外套的女生，正安靜地望著窗外，沒有人打擾你。');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('看向起霧的車窗 ▸', runAct1FogWindow));
+            }, 550);
+        }
+
+        function runAct1FogWindow() {
+            setProgress(42);
+            setNarrative('旁白', '17:32', '車廂裡的冷氣有點涼，身旁的玻璃蒙上了一層薄薄的霧氣。用手指（或滑鼠）把窗霧抹開吧。');
+
+            revealBottomArea(area => {
+                const wrap = document.createElement('div');
+                wrap.className = 'rounded-2xl bg-slate-900/75 border border-white/15 p-3.5 space-y-2.5';
+
+                const box = document.createElement('div');
+                box.className = 'relative w-full h-40 rounded-xl overflow-hidden select-none touch-none border border-white/15';
+                const fogCityTile = `
+                    <svg viewBox="0 0 400 160" class="w-1/2 h-full shrink-0 block" preserveAspectRatio="none">
+                        <path d="M0,108 Q100,92 200,104 T400,108 L400,160 L0,160 Z" fill="#2c223c"/>
+                        <path d="M0,122 L38,122 L38,94 L82,94 L82,122 L135,122 L135,84 L190,84 L190,122 L248,122 L248,96 L305,96 L305,122 L348,122 L348,104 L382,104 L382,122 L400,122 L400,160 L0,160 Z" fill="#1b1629"/>
+                        <rect x="48" y="102" width="12" height="10" rx="1" fill="#fde68a" opacity="0.85"/>
+                        <rect x="148" y="94" width="14" height="12" rx="1" fill="#fef08a" opacity="0.9"/>
+                        <rect x="168" y="94" width="10" height="12" rx="1" fill="#fcd34d" opacity="0.65"/>
+                        <rect x="262" y="105" width="14" height="10" rx="1" fill="#fde68a" opacity="0.8"/>
+                        <circle cx="110" cy="116" r="3.5" fill="#fef08a"/>
+                        <circle cx="110" cy="116" r="13" fill="#fde047" opacity="0.25"/>
+                        <circle cx="222" cy="116" r="3.5" fill="#fef08a"/>
+                        <circle cx="222" cy="116" r="13" fill="#fde047" opacity="0.25"/>
+                        <circle cx="330" cy="116" r="3.5" fill="#fef08a"/>
+                        <circle cx="330" cy="116" r="13" fill="#fde047" opacity="0.25"/>
+                    </svg>
+                `;
+                box.innerHTML = `
+                    <div class="absolute inset-0" style="background: linear-gradient(180deg, #272145 0%, #b45855 60%, #f6bd7c 100%);"></div>
+                    <div class="scenery-track relative z-[1]" style="animation-duration: 14s;">
+                        ${fogCityTile}
+                        ${fogCityTile}
+                    </div>
+                    <canvas id="fog-canvas" class="absolute inset-0 w-full h-full cursor-crosshair z-[2]"></canvas>
+                `;
+                wrap.appendChild(box);
+
+                const hint = document.createElement('p');
+                hint.className = 'text-center text-xs text-amber-200/80';
+                hint.textContent = '✨ 在起霧的玻璃上滑動抹開薄霧';
+                wrap.appendChild(hint);
+
+                const nextSlot = document.createElement('div');
+                wrap.appendChild(nextSlot);
+
+                const quickBtn = document.createElement('button');
+                quickBtn.type = 'button';
+                quickBtn.className = 'w-full text-center text-[11px] text-amber-200/60 hover:text-amber-200 underline py-1 cursor-pointer';
+                quickBtn.textContent = '（或點此直接抹開窗霧）';
+                wrap.appendChild(quickBtn);
+
+                area.appendChild(wrap);
+
+                const canvas = box.querySelector('#fog-canvas');
+                const ctx = canvas.getContext('2d');
+                let revealed = false;
+                let drawing = false;
+                let lastSound = 0;
+
+                const setupFog = () => {
+                    const rect = box.getBoundingClientRect();
+                    canvas.width = Math.max(240, Math.floor(rect.width));
+                    canvas.height = Math.max(120, Math.floor(rect.height));
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                };
+                setupFog();
+
+                const completeFog = () => {
+                    if (revealed) return;
+                    revealed = true;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    hint.textContent = '✦ 窗外一盞盞暖黃的路燈，正緩緩向後滑過';
+                    quickBtn.remove();
+                    sound.playChime();
+                    nextSlot.appendChild(createContinueBtn('繼續 ▸', runAct1BodyCheck2));
+                };
+
+                quickBtn.addEventListener('click', completeFog);
+
+                const wipeAt = (clientX, clientY) => {
+                    if (revealed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const x = (clientX - rect.left) * (canvas.width / rect.width);
+                    const y = (clientY - rect.top) * (canvas.height / rect.height);
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 26, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const now = Date.now();
+                    if (now - lastSound > 110) {
+                        sound.playWipeSound();
+                        lastSound = now;
+                    }
+
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                    let cleared = 0, total = 0;
+                    for (let i = 3; i < imgData.length; i += 64) {
+                        total++;
+                        if (imgData[i] < 100) cleared++;
+                    }
+                    if (total > 0 && cleared / total >= 0.38) {
+                        completeFog();
+                    }
+                };
+
+                canvas.addEventListener('pointerdown', e => {
+                    e.preventDefault();
+                    drawing = true;
+                    wipeAt(e.clientX, e.clientY);
+                });
+                canvas.addEventListener('pointermove', e => {
+                    if (!drawing) return;
+                    e.preventDefault();
+                    wipeAt(e.clientX, e.clientY);
+                });
+                window.addEventListener('pointerup', () => { drawing = false; });
+            }, 550);
+        }
+
+        function runAct1BodyCheck2() {
+            setProgress(49);
+            setNarrative('旁白', '17:34', '抹開窗霧後，車廂裡微涼的空氣拂過臉頰，絨布座椅比想像中軟。\n\n趁現在沒人打擾，稍微感覺一下此刻的身體——你現在哪裡最有感？（照真實的感覺點就好）');
+
+            const bodyOpts = [
+                {
+                    key: 'dry_lips',
+                    type: 'care',
+                    label: '嘴唇有點乾乾的',
+                    reply: '今天是不是忙到連水都沒喝幾口？先輕輕抿一下嘴唇，等一下停靠站再讓自己歇口氣吧。'
+                },
+                {
+                    key: 'sore_feet',
+                    type: 'care',
+                    label: '腳底板／小腿痠痠的',
+                    reply: '這節車廂沒什麼人，把雙腳稍微往前伸直一點點也沒關係，讓它們先不用撐著了。'
+                },
+                {
+                    key: 'tired_eyes',
+                    type: 'guard',
+                    label: '眼睛乾澀、頭有點脹',
+                    reply: '盯了一整天螢幕真的辛苦了。現在可以試著輕輕眨幾下眼，讓視線放遠看窗外。'
+                },
+                {
+                    key: 'blank',
+                    type: 'still',
+                    label: '其實還好，就想放空',
+                    reply: '什麼都不想也很好，這班慢車本來就最適合單純發呆。'
+                }
+            ];
+
+            revealBottomArea(area => {
+                bodyOpts.forEach(opt => {
+                    area.appendChild(createChoiceBtn(opt.label, () => {
+                        state.bodyState = opt.key;
+                        addScore(opt.type, 16);
+                        setNarrative('旁白', '17:35', opt.reply);
+                        revealBottomArea(a2 => {
+                            a2.appendChild(createContinueBtn('望向窗外的風景 ▸', runAct1Hillside));
+                        }, 550);
+                    }));
+                });
+            }, 550);
+        }
+
+        function runAct1Hillside() {
+            setProgress(56);
+            setVisual('hillside_moving', '🌄 窗外 · 黃昏山坡與老房子', true);
+            setNarrative('旁白', '17:36', '列車平穩地往前開，橘紅色的晚霞落在山坡與老房子的屋瓦上，幾戶人家的廚房亮起暖黃色的燈。\n\n聽著車輪規律的節奏，看著窗外往後滑過的光影——在看窗外的你，現在感覺怎麼樣？腦袋裡正在想什麼？');
+
+            const hillsideChoices = [
+                {
+                    type: 'care',
+                    label: '腦袋還在轉明天的待辦，好像停不下來',
+                    reply: '思緒還在慣性運轉也沒關係，先讓眼睛跟著窗外慢慢向後退的屋頂滑過去就好。'
+                },
+                {
+                    type: 'still',
+                    label: '眼睛盯著光影晃動，覺得胸口稍微鬆了一點',
+                    reply: '夕陽的橘光穿過玻璃落在手背上，胸口那塊緊緊的地方，好像真的騰出一點空隙了。'
+                },
+                {
+                    type: 'still',
+                    label: '吹著微涼的冷氣、聽著軌道聲，有點想打瞌睡',
+                    reply: '這代表你的身體終於覺得安全了，允許自己微微靠著窗邊放空一會兒吧。'
+                },
+                {
+                    type: 'guard',
+                    label: '說不上來，就是覺得今天終於要結束了',
+                    reply: '不需要把感覺說得多清楚，光是有「今天終於結束了」的實感，就已經很夠了。'
+                }
+            ];
+
+            revealBottomArea(area => {
+                hillsideChoices.forEach(c => {
+                    area.appendChild(createChoiceBtn(c.label, () => {
+                        addScore(c.type, 18);
+                        setNarrative('旁白', '17:37', c.reply);
+                        revealBottomArea(a2 => {
+                            a2.appendChild(createContinueBtn('繼續搭車 ▸', () => {
+                                sound.stopRailLoop();
+                                sound.playStationBroadcast(true);
+                                setTimeout(() => sound.playDoorAction('open'), 1550);
+                                playActTransition('山坡小站・列車交會', '停靠十五分鐘', runAct2StationNotice);
+                            }));
+                        }, 550);
+                    }));
+                });
+            }, 600);
+        }
+
+        /* =====================================================================
+           7. 第二站：山坡小站・交會停靠十五分鐘 → 紅豆餅攤（微風＋鳥鳴＋一人一半）
+           ===================================================================== */
+        function runAct2StationNotice() {
+            setTheme('bg-stall', false);
+            setHud('第二站・山坡小站', '列車交會停靠');
+            setProgress(59);
+            sound.startNatureAmbience(false);
+            setVisual('intro_2', '🚉 山坡小站 · 停靠十五分鐘', false);
+            setNarrative('車廂廣播', '17:39', '📢 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，你決定下車走走。');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('走下車門透透氣 ▸', runAct2RedBeanArrive));
+            }, 550);
+        }
+
+        function runAct2RedBeanArrive() {
+            setTheme('bg-stall', false);
+            setHud('第二站・夕陽紅豆餅攤', '山坡小站');
+            setProgress(62);
+            sound.startNatureAmbience(true);
+            setVisual('redbean_stall', '🌅 山坡小站 · 停靠十五分鐘', false);
+            setNarrative('旁白', '17:40', '你走下月台，傍晚的微風混著幾聲晚歸的鳥鳴拂過耳邊。\n\n車站屋簷下有個小木攤正在烤紅豆餅，剛出爐的麵糊與甜紅豆香氣飄了過來——你這才發現自己有點餓了。你站在攤子前看著烤盤上的紅豆與奶油口味，猶豫著要不要買，又怕吃太多等下晚餐吃不下。');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('在攤子前猶豫了一下 ▸', runAct2XiaoYuAsk));
+            }, 550);
+        }
+
+        function runAct2XiaoYuAsk() {
+            setProgress(66);
+            setVisual('redbean_stall_xiaoyu', '🌅 山坡小站 · 巧遇同車乘客', false);
+            setNarrative('米色外套的女生', '17:41', '就在你還在猶豫的時候，身旁傳來一個輕快的聲音。轉頭一看，是剛才坐在車廂斜對面、穿米色外套的女生。\n\n「那個……不好意思，紅豆跟奶油我都好想吃，但買兩個太多了，怕等下晚餐吃不下。你願意跟我分嗎？我們一人一半。」\n\n你有點訝異，但這個提議剛好解決了你剛剛的遲疑。');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('「好啊，剛好我也在猶豫。」', runAct2RedBeanSplit));
+            }, 550);
+        }
+
+        function runAct2RedBeanSplit() {
+            setProgress(70);
+            setVisual('redbean_stall_xiaoyu', '🌅 紅豆餅攤 · 熱騰騰出爐', false);
+            setNarrative('旁白', '17:42', '老闆笑著把剛起鍋、燙呼呼的紅豆和奶油車輪餅裝進牛皮紙袋遞給你們。兩人並肩走到旁邊的木頭長椅坐下，準備把兩顆紅豆餅掰開分一半。');
+
+            revealBottomArea(area => {
+                const box = document.createElement('div');
+                box.className = 'rounded-2xl bg-black/25 border border-amber-300/20 p-5 flex flex-col items-center gap-3 relative overflow-hidden';
+
+                const svgWrap = document.createElement('div');
+                svgWrap.className = 'relative flex items-center justify-center transition-transform duration-300';
+                svgWrap.innerHTML = getRedBeanCakesSvg(false);
+                box.appendChild(svgWrap);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer';
+                btn.textContent = '輕輕掰開熱騰騰的紅豆餅，一人一半';
+                box.appendChild(btn);
+
+                btn.addEventListener('click', () => {
+                    btn.disabled = true;
+                    sound.playRedBeanCakeSplit();
+                    svgWrap.innerHTML = getRedBeanCakesSvg(true);
+                    svgWrap.style.transform = 'scale(1.06)';
+
+                    for (let i = 0; i < 6; i++) {
+                        const s = document.createElement('span');
+                        s.className = 'steam-wisp absolute text-amber-100/80 text-base pointer-events-none';
+                        s.textContent = '〰';
+                        s.style.left = `${24 + i * 10}%`;
+                        s.style.top = '34%';
+                        s.style.animationDelay = `${i * 0.25}s`;
+                        svgWrap.appendChild(s);
+                    }
+
+                    btn.textContent = '外皮微脆、熱呼呼的紅豆與奶油香氣散開，兩人各拿了一半。（感受一下此刻手心的溫度吧）';
+                    btn.className = 'w-full py-3 px-4 rounded-2xl bg-amber-500/20 text-amber-100 font-medium text-xs sm:text-sm border border-amber-300/30 leading-relaxed';
+
+                    const biteBtn = createContinueBtn('咬下一口 ▸', runAct2XiaoYuIntro);
+                    biteBtn.classList.add('mt-2', 'animate-fade-up');
+                    box.appendChild(biteBtn);
+                });
+
+                area.appendChild(box);
+            }, 550);
+        }
+
+        function runAct2XiaoYuIntro() {
+            setProgress(74);
+            setNarrative('小雨', '17:43', '她接過各半顆紅豆餅，用熟絡又自然的口吻笑著說：\n「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n你有點不好意思：「其實我剛剛也在猶豫。」\n她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('繼續 ▸', runAct2InnerReflection));
+            }, 550);
+        }
+
+        function runAct2InnerReflection() {
+            setProgress(78);
+            setNarrative('旁白', '17:44', '你心裡想，真是個好有熱情的人；反觀自己，好像被工作和生活壓得很重，下班之後常常都不想說話。\n\n小雨看著你咬下一口紅豆餅，輕輕笑了一下：\n「你是不是每次累到不想說話的時候，只要吃到熱的東西，眉頭就會稍微鬆開一點？」');
+
+            revealBottomArea(area => {
+                area.appendChild(createContinueBtn('繼續 ▸', runAct2CoreQuestion));
+            }, 550);
+        }
+
+        function runAct2CoreQuestion() {
+            setProgress(82);
+            setNarrative('小雨', '17:45', '她吹了吹手裡溫熱的紅豆餅，望著慢慢暗下來的山坡問你：\n「我覺得啊，不用趕路、不用管手機的訊息，就這樣吹著晚風、聞著剛烤好的紅豆餅香氣，舌頭嚐到外皮微脆、裡面熱呼呼又甜甜的紅豆和奶油，那種感覺真的很棒，你覺得呢？」');
+
+            const choices = [
+                {
+                    stance: 'care',
+                    label: '其實有點怪耶，不看一下手機總覺得哪裡不踏實',
+                    reply1: '小雨笑著點點頭：「哈，被工作追習慣了喔？剛停下來確實會有點不習慣。」',
+                    reply2: '「沒關係，今天先這樣吃一口就好，明天的事明天再說。」\n\n（現在，把正拿著手機或握著滑鼠的那隻手，稍微換個更舒服的姿勢吧。）'
+                },
+                {
+                    stance: 'guard',
+                    label: '老實說今天煩到頭有點痛，但剛剛那口真的蠻好吃的',
+                    reply1: '小雨眼睛亮了一下：「對吧！忙了一整天，還能感覺到『好好吃』，其實就已經很棒了。」',
+                    reply2: '「外皮脆脆的、裡面熱熱的，好像真的會讓人稍微活過來一點。」\n\n（現在，把正拿著手機或握著滑鼠的那隻手，稍微放鬆一點點吧。）'
+                },
+                {
+                    stance: 'still',
+                    label: '蠻爽的啊，好久沒有這樣什麼都不想、單純吃東西了',
+                    reply1: '小雨微笑著看你：「你剛才眉頭真的鬆開了喔。」',
+                    reply2: '「偶爾這樣吹吹風、什麼都不想，單純把熱呼呼的東西吃進肚子裡，對自己好一點嘛。」\n\n（現在，感受一下拿著手機或滑鼠的手心，讓手指輕輕放鬆下來。）'
+                }
+            ];
+
+            revealBottomArea(area => {
+                choices.forEach(c => {
+                    area.appendChild(createChoiceBtn(c.label, () => {
+                        state.stance = c.stance;
+                        addScore(c.stance, 30);
+                        setNarrative('小雨', '17:46', c.reply1);
+                        revealBottomArea(a2 => {
+                            a2.appendChild(createContinueBtn('繼續 ▸', () => {
+                                setNarrative('小雨', '17:47', c.reply2);
+                                revealBottomArea(a3 => {
+                                    a3.appendChild(createContinueBtn('發車鈴響了，走回車廂 ▸', () => {
+                                        sound.stopNatureAmbience();
+                                        sound.playDoorAction('close');
+                                        setTimeout(() => sound.startRailLoop(), 1100);
+                                        playActTransition('終點站・日常巷口', '日常の踏切', runAct3Terminal);
+                                    }));
+                                }, 550);
+                            }));
+                        }, 550);
+                    }));
+                });
+            }, 550);
+        }
+
+        /* =====================================================================
+           8. 第三幕：終點站・日常巷口 → 平交道進站運鏡 → 長按吐氣 → 小雨揮手道別
+           ===================================================================== */
+        function runAct3Terminal() {
+            setTheme('bg-crossing', false);
+            setHud('第三幕・日常巷口', '日常の踏切');
+            setProgress(88);
+            sound.playLevelCrossing();
+            setTimeout(() => sound.playStationBroadcast(true), 2400);
+
+            setVisual('crossing_moving', '🚦 傍晚 · 通過平交道', false);
+            setTimeout(() => {
+                const badge = $('visual-badge');
+                if (badge && badge.textContent.includes('平交道')) {
+                    badge.textContent = '🚃 終點站 · 緩緩減速進站';
+                }
+            }, 5000);
+            setTimeout(() => {
+                const badge = $('visual-badge');
+                if (badge && badge.textContent.includes('減速')) {
+                    badge.textContent = '🚉 終點站 · 停靠日常巷口月台';
+                }
+            }, 13500);
+
+            setNarrative('旁白', '17:52', '巷口的街燈啪地亮了起來，窗外的平交道與閃爍紅燈從右側緩緩滑過，遠處傳來「噹、噹、噹」的聲音。電車伴隨著進站廣播逐漸減速，穩穩滑進亮著暖黃吊燈的日常巷口月台。\n\n下車前，跟著節奏，把今天最後一口緊繃慢慢吐出來吧。');
+
+            revealBottomArea(area => {
+                const holdBtn = document.createElement('button');
+                holdBtn.type = 'button';
+                holdBtn.className = 'relative w-full py-4 px-5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-amber-100 font-bold text-sm sm:text-base overflow-hidden select-none touch-none shadow-lg cursor-pointer';
+                holdBtn.innerHTML = `
+                    <div id="exhale-progress" class="absolute inset-y-0 left-0 bg-amber-400/45 transition-all duration-75" style="width: 0%;"></div>
+                    <span class="relative z-10">長按 3 秒：跟著節奏，把最後一口緊繃吐出來</span>
+                `;
+                area.appendChild(holdBtn);
+
+                let timer = null;
+                let elapsed = 0;
+                let done = false;
+
+                const startExhale = e => {
+                    e.preventDefault();
+                    if (done) return;
+                    elapsed = 0;
+                    sound.playExhale(2.9);
+                    timer = setInterval(() => {
+                        elapsed += 60;
+                        const pct = Math.min(100, (elapsed / 3000) * 100);
+                        holdBtn.querySelector('#exhale-progress').style.width = `${pct}%`;
+                        if (elapsed >= 3000) {
+                            clearInterval(timer);
+                            done = true;
+                            sound.stopRailLoop();
+                            sound.playChime();
+                            runAct3EndingDialogue();
+                        }
+                    }, 60);
+                };
+
+                const cancelExhale = () => {
+                    if (done) return;
+                    if (timer) clearInterval(timer);
+                    holdBtn.querySelector('#exhale-progress').style.width = '0%';
+                };
+
+                holdBtn.addEventListener('pointerdown', startExhale);
+                holdBtn.addEventListener('pointerup', cancelExhale);
+                holdBtn.addEventListener('pointerleave', cancelExhale);
+                holdBtn.addEventListener('pointercancel', cancelExhale);
+            }, 550);
+        }
+
+        function runAct3EndingDialogue() {
+            setProgress(94);
+            sound.playDoorAction('open');
+            setVisual('terminal_platform', '🚉 終點站 · 日常巷口月台', false);
+            setNarrative('小雨', '17:55', '車門滑開了。小雨沒有跟著起身，只是隔著車窗對你輕輕揮了揮手：\n\n「到站了喔。今晚回家先洗個熱水澡、好好休息吧。下次又覺得頭脹、心很躁的時候，傍晚五點半，這班車還是會開的。」');
+
+            revealBottomArea(area => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2.5';
+                card.innerHTML = `
+                    <label for="ticket-note-input" class="block text-xs text-amber-200/90">
+                        在今晚的車票背面，留一句話給自己（選填，可直接領票）：
+                    </label>
+                    <input id="ticket-note-input" type="text" maxlength="40" placeholder="例如：今晚不回工作訊息、早點睡"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/50 border border-white/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300" />
+                `;
+                area.appendChild(card);
+
+                area.appendChild(createContinueBtn('領取今晚的乘車券 🎫', () => {
+                    state.ticketNote = $('ticket-note-input').value.trim();
+                    sound.playChime();
+                    try {
+                        localStorage.setItem('twilight_tram_ep1_done', '1');
+                        localStorage.setItem('twilight_tram_ep1_last', JSON.stringify(state));
+                    } catch (e) {}
+                    renderResult();
+                }));
+            }, 550);
+        }
+
+        /* =====================================================================
+           9. 終點站復古乘車券結果頁與分享
+           ===================================================================== */
+        function renderResult() {
+            setHud('終點站乘車券', '終点・乗車券');
+            setProgress(100);
+            setTheme('bg-crossing', false);
+
+            const prof = PROFILES[state.stance] || PROFILES.still;
+            $('res-title').textContent = prof.title;
+            $('res-oneliner').textContent = prof.oneLiner;
+            $('res-body').textContent = prof.body;
+            $('res-prescription').textContent = BODY_PRESCRIPTIONS[state.bodyState] || BODY_PRESCRIPTIONS.blank;
+
+            const sc = state.scores || {
+                care: state.stance === 'care' ? 58 : 24,
+                guard: state.stance === 'guard' ? 58 : 26,
+                still: state.stance === 'still' ? 58 : 28
+            };
+            const sum = Math.max(1, (sc.care || 0) + (sc.guard || 0) + (sc.still || 0));
+            const pctCare = Math.round(((sc.care || 0) / sum) * 100);
+            const pctGuard = Math.round(((sc.guard || 0) / sum) * 100);
+            const pctStill = Math.max(0, 100 - pctCare - pctGuard);
+
+            $('val-care').textContent = `${pctCare}%`;
+            $('val-guard').textContent = `${pctGuard}%`;
+            $('val-still').textContent = `${pctStill}%`;
+            $('bar-care').style.width = '0%';
+            $('bar-guard').style.width = '0%';
+            $('bar-still').style.width = '0%';
+            setTimeout(() => {
+                $('bar-care').style.width = `${pctCare}%`;
+                $('bar-guard').style.width = `${pctGuard}%`;
+                $('bar-still').style.width = `${pctStill}%`;
+            }, 120);
+
+            const noteBox = $('res-note-box');
+            if (state.ticketNote) {
+                $('res-note-text').textContent = `「${state.ticketNote}」`;
+                noteBox.classList.remove('hidden');
+            } else {
+                noteBox.classList.add('hidden');
+            }
+
+            const fbBtn = $('btn-feedback-form');
+            fbBtn.classList.toggle('hidden', !(FEEDBACK_FORM_URL && FEEDBACK_FORM_URL.trim()));
+
+            showScreen('result');
+        }
+
+        function copyShareText() {
+            const prof = PROFILES[state.stance] || PROFILES.still;
+            const shareText = `🚃 我剛搭完《黃昏電車｜第一部曲》\n我的今晚車票是：【${prof.title}】\n「${prof.oneLiner}」\n\n下班覺得頭脹、心很躁的時候，不妨也花 5 分鐘搭一趟傍晚五點半的慢車。`;
+            const ta = document.createElement('textarea');
+            ta.value = shareText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✦ 已複製分享結果，貼給朋友看看吧！');
+            } catch (e) {
+                showToast('複製失敗，可以直接截圖車票分享喔！');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* =====================================================================
+           10. 事件綁定與初始化
+           ===================================================================== */
+        $('btn-sound-toggle').addEventListener('click', () => {
+            const on = sound.toggle();
+            $('sound-icon').textContent = on ? '🔊' : '🔇';
+            $('sound-label').textContent = on ? '聲音開' : '靜音';
+        });
+
+        const handleTestRailSound = () => {
+            sound.init();
+            sound.playRailPreview();
+            showToast('🚃 試聽車廂內行進聲（3 秒實景模擬）');
+        };
+        $('btn-test-rail').addEventListener('click', handleTestRailSound);
+        $('btn-home-test-rail').addEventListener('click', handleTestRailSound);
+
+        $('btn-start-game').addEventListener('click', () => {
+            sound.init();
+            sound.playClick();
+            runPrologueStress();
+        });
+
+        $('btn-review-ticket').addEventListener('click', () => {
+            sound.init();
+            sound.playClick();
+            try {
+                const saved = localStorage.getItem('twilight_tram_ep1_last');
+                if (saved) {
+                    state = JSON.parse(saved);
+                    renderResult();
+                }
+            } catch (e) {}
+        });
+
+        $('btn-copy-share').addEventListener('click', () => {
+            sound.playClick();
+            copyShareText();
+        });
+
+        $('btn-replay').addEventListener('click', () => {
+            sound.playClick();
+            runPrologueStress();
+        });
+
+        $('btn-feedback-form').addEventListener('click', () => {
+            if (FEEDBACK_FORM_URL && FEEDBACK_FORM_URL.trim()) {
+                window.open(FEEDBACK_FORM_URL, '_blank', 'noopener,noreferrer');
+            }
+        });
+
+        window.onload = function () {
+            initDustParticles();
+            renderVisualInto($('home-visual-box'), 'intro_1', true);
+            try {
+                if (localStorage.getItem('twilight_tram_ep1_done') === '1') {
+                    $('home-returning-hint').classList.remove('hidden');
+                    if (localStorage.getItem('twilight_tram_ep1_last')) {
+                        $('btn-review-ticket').classList.remove('hidden');
+                    }
+                }
+            } catch (e) {}
+            showScreen('home');
+        };
+    </script>
+</body>
+</html>
