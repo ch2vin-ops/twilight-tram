@@ -170,6 +170,9 @@
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+
+        /* 章節內視覺交叉淡化（與章節過場同節奏） */
+        #visual-content { transition: opacity 0.6s ease; }
     </style>
 </head>
 <body class="bg-dusk min-h-screen flex flex-col selection:bg-amber-400/30">
@@ -205,9 +208,11 @@
 
     <!-- 站間黑場過場遮罩 -->
     <div id="transition-overlay" class="fixed inset-0 z-50 bg-[#0f0e1a] flex flex-col items-center justify-center text-center px-6 opacity-0 pointer-events-none transition-opacity duration-700">
-        <p id="trans-sub" class="text-xs tracking-[0.35em] text-amber-300/70 mb-2"></p>
-        <h2 id="trans-title" class="font-serif-tc text-2xl sm:text-3xl text-amber-50 tracking-widest"></h2>
-        <div class="w-10 h-[1px] bg-amber-300/40 mt-5"></div>
+        <div class="w-full max-w-xl mx-auto flex flex-col items-center">
+            <p id="trans-sub" class="text-xs tracking-[0.35em] text-amber-300/70 mb-2"></p>
+            <h2 id="trans-title" class="font-serif-tc text-2xl sm:text-3xl text-amber-50 tracking-widest"></h2>
+            <div class="w-10 h-[1px] bg-amber-300/40 mt-5"></div>
+        </div>
     </div>
 
     <!-- 自訂輕量提示訊息 (取代 alert) -->
@@ -258,11 +263,11 @@
                     </button>
                     <button id="btn-review-ticket" type="button"
                         class="hidden w-full py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-xs sm:text-sm text-amber-100 border border-white/15 transition-all cursor-pointer">
-                        🎫 回顧上次車票
+                        回顧上次車票
                     </button>
                     <button id="btn-home-test-rail" type="button"
                         class="w-full py-2.5 px-4 rounded-xl bg-black/20 hover:bg-black/30 text-xs text-amber-200/80 border border-white/10 transition-all cursor-pointer">
-                        🔊 試聽車廂內行進聲（實景模擬）
+                        試聽車廂內行進聲（實景模擬）
                     </button>
                     <p id="home-returning-hint" class="hidden text-center text-xs text-amber-200/75">
                         歡迎再次回到傍晚五點半的月台。
@@ -277,7 +282,7 @@
         <section id="screen-stage" class="hidden w-full space-y-4">
             <!-- 1. 上方視覺舞台 (16:9) -->
             <div id="visual-frame" class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-slate-900 transition-all duration-700">
-                <div id="visual-content" class="relative w-full h-full"></div>
+                <div id="visual-content" class="relative w-full h-full" style="opacity: 1;"></div>
                 <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-transparent z-10"></div>
                 <div id="visual-badge" class="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[11px] font-medium bg-black/45 text-amber-100 backdrop-blur-md border border-white/15">
                     17:28
@@ -306,6 +311,9 @@
             <div class="relative ticket-paper rounded-3xl p-6 sm:p-7 border border-amber-900/20 overflow-hidden">
                 <div class="ticket-notch-l"></div>
                 <div class="ticket-notch-r"></div>
+
+                <!-- 結果頁首視覺：終點站影片／插圖（載入失敗時自動隱藏，不留空隙） -->
+                <div id="res-visual" class="hidden relative w-full aspect-[16/9] rounded-2xl overflow-hidden mb-5 border border-amber-900/15 bg-[#2c244b]"></div>
 
                 <!-- 票面頁首與乘客印章 -->
                 <div class="flex items-start justify-between gap-3 border-b border-dashed border-amber-900/25 pb-4">
@@ -350,27 +358,27 @@
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
                                 <span>內在防備・保留界線（保護殼）</span>
-                                <span id="val-guard" class="font-mono font-semibold text-slate-700">0%</span>
+                                <span id="val-guard" class="font-mono font-semibold" style="color:#4a3b5c;">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
-                                <div id="bar-guard" class="h-full rounded-full bg-gradient-to-r from-slate-500 to-indigo-500 transition-all duration-1000" style="width: 0%;"></div>
+                                <div id="bar-guard" class="h-full rounded-full transition-all duration-1000" style="width: 0%; background: linear-gradient(to right, #6d5a7e, #4a3b5c);"></div>
                             </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
                                 <span>當下留白・五感歸位（核心自體鬆綁）</span>
-                                <span id="val-still" class="font-mono font-semibold text-emerald-800">0%</span>
+                                <span id="val-still" class="font-mono font-semibold" style="color:#7d8c5a;">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
-                                <div id="bar-still" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-1000" style="width: 0%;"></div>
+                                <div id="bar-still" class="h-full rounded-full transition-all duration-1000" style="width: 0%; background: linear-gradient(to right, #a8a04c, #7d8c5a);"></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 客製化今晚的五感小處方 -->
-                <div class="mt-4 p-4 rounded-2xl bg-emerald-900/10 border border-emerald-900/15 space-y-1.5">
-                    <p class="text-xs font-bold tracking-wider text-emerald-900">✦ 今晚的五感小處方</p>
+                <div class="mt-4 p-4 rounded-2xl bg-[#7d8c5a]/10 border border-[#7d8c5a]/25 space-y-1.5">
+                    <p class="text-xs font-bold tracking-wider text-[#5f6d43]">✦ 今晚的五感小處方</p>
                     <p id="res-prescription" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
                 </div>
 
@@ -391,15 +399,15 @@
             <div class="space-y-3">
                 <button id="btn-copy-share" type="button"
                     class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer">
-                    📋 複製分享結果
+                    複製分享結果
                 </button>
                 <button id="btn-replay" type="button"
                     class="w-full py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-amber-100 font-medium text-sm border border-white/15 transition-all cursor-pointer">
-                    🚃 再搭一次這班車
+                    再搭一次這班車
                 </button>
                 <button id="btn-feedback-form" type="button"
                     class="hidden w-full py-3 px-5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-medium text-sm border border-emerald-300/30 transition-all cursor-pointer">
-                    💬 留下 1 分鐘試玩回饋
+                    留下 1 分鐘試玩回饋
                 </button>
             </div>
         </section>
@@ -1879,7 +1887,12 @@
         }
 
         function setVisual(key, badgeText, onTram = false) {
-            renderVisualInto($('visual-content'), key, true);
+            const vc = $('visual-content');
+            vc.style.opacity = '0';
+            renderVisualInto(vc, key, true);
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => { vc.style.opacity = '1'; });
+            });
             $('visual-badge').textContent = badgeText;
             const frame = $('visual-frame');
             frame.classList.toggle('tram-sway', onTram);
@@ -2161,31 +2174,92 @@
                 wrap.className = 'rounded-2xl bg-slate-900/75 border border-white/15 p-3.5 space-y-2.5';
 
                 const box = document.createElement('div');
-                box.className = 'relative w-full h-40 rounded-xl overflow-hidden select-none touch-none border border-white/15';
-                const fogCityTile = `
-                    <svg viewBox="0 0 400 160" class="w-1/2 h-full shrink-0 block" preserveAspectRatio="none">
-                        <path d="M0,108 Q100,92 200,104 T400,108 L400,160 L0,160 Z" fill="#2c223c"/>
-                        <path d="M0,122 L38,122 L38,94 L82,94 L82,122 L135,122 L135,84 L190,84 L190,122 L248,122 L248,96 L305,96 L305,122 L348,122 L348,104 L382,104 L382,122 L400,122 L400,160 L0,160 Z" fill="#1b1629"/>
-                        <rect x="48" y="102" width="12" height="10" rx="1" fill="#fde68a" opacity="0.85"/>
-                        <rect x="148" y="94" width="14" height="12" rx="1" fill="#fef08a" opacity="0.9"/>
-                        <rect x="168" y="94" width="10" height="12" rx="1" fill="#fcd34d" opacity="0.65"/>
-                        <rect x="262" y="105" width="14" height="10" rx="1" fill="#fde68a" opacity="0.8"/>
-                        <circle cx="110" cy="116" r="3.5" fill="#fef08a"/>
-                        <circle cx="110" cy="116" r="13" fill="#fde047" opacity="0.25"/>
-                        <circle cx="222" cy="116" r="3.5" fill="#fef08a"/>
-                        <circle cx="222" cy="116" r="13" fill="#fde047" opacity="0.25"/>
-                        <circle cx="330" cy="116" r="3.5" fill="#fef08a"/>
-                        <circle cx="330" cy="116" r="13" fill="#fde047" opacity="0.25"/>
+                box.className = 'relative w-full aspect-[16/9] rounded-xl overflow-hidden select-none touch-none border border-white/15 bg-[#2c244b]';
+                // 窗外與主畫面同一個世界：山坡影片 → 山坡插圖 → 同色系繪畫風 SVG
+                const fogHillsideSvg = `
+                    <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="fogSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c244b"/>
+                                <stop offset="48%" stop-color="#a84c56"/>
+                                <stop offset="82%" stop-color="#e88d5a"/>
+                                <stop offset="100%" stop-color="#f7c882"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="640" height="360" fill="url(#fogSky)"/>
+                        <circle cx="520" cy="86" r="30" fill="#fde68a" opacity="0.85"/>
+                        <circle cx="520" cy="86" r="58" fill="#fde047" opacity="0.20"/>
+                        <path d="M0 218 Q150 168 320 198 T640 182 L640 360 L0 360 Z" fill="#4a3350"/>
+                        <path d="M0 262 Q180 222 360 248 T640 238 L640 360 L0 360 Z" fill="#37263f"/>
+                        <g fill="#2b1e33">
+                            <path d="M58 252 l34-20 34 20 v34 h-68 Z"/>
+                            <path d="M168 238 l30-18 30 18 v32 h-60 Z"/>
+                            <path d="M292 254 l36-21 36 21 v34 h-72 Z"/>
+                            <path d="M438 240 l30-18 30 18 v32 h-60 Z"/>
+                            <path d="M540 256 l32-19 32 19 v32 h-64 Z"/>
+                        </g>
+                        <g fill="#fde68a">
+                            <rect x="78" y="256" width="12" height="11" rx="1" opacity="0.92"/>
+                            <rect x="186" y="244" width="11" height="10" rx="1" opacity="0.88"/>
+                            <rect x="314" y="258" width="13" height="11" rx="1" opacity="0.95"/>
+                            <rect x="456" y="246" width="11" height="10" rx="1" opacity="0.88"/>
+                            <rect x="560" y="260" width="12" height="10" rx="1" opacity="0.9"/>
+                        </g>
+                        <g stroke="#241827" stroke-width="5" stroke-linecap="round">
+                            <line x1="132" y1="196" x2="132" y2="306"/>
+                            <line x1="404" y1="188" x2="404" y2="302"/>
+                        </g>
+                        <g stroke="#241827" stroke-width="3" stroke-linecap="round">
+                            <line x1="112" y1="210" x2="152" y2="210"/>
+                            <line x1="384" y1="202" x2="424" y2="202"/>
+                        </g>
+                        <path d="M0 206 Q320 232 640 198" stroke="#241827" stroke-width="1.8" fill="none" opacity="0.7"/>
+                        <path d="M0 220 Q320 246 640 212" stroke="#241827" stroke-width="1.4" fill="none" opacity="0.5"/>
                     </svg>
                 `;
                 box.innerHTML = `
-                    <div class="absolute inset-0" style="background: linear-gradient(180deg, #272145 0%, #b45855 60%, #f6bd7c 100%);"></div>
-                    <div class="scenery-track relative z-[1]" style="animation-duration: 14s;">
-                        ${fogCityTile}
-                        ${fogCityTile}
+                    <div class="absolute inset-0 z-0">${fogHillsideSvg}</div>
+                    <div class="absolute inset-0 z-[3] pointer-events-none">
+                        <svg viewBox="0 0 640 360" class="w-full h-full" preserveAspectRatio="none">
+                            <rect x="0" y="0" width="640" height="30" fill="#4b3224"/>
+                            <rect x="0" y="308" width="640" height="52" fill="#4b3224"/>
+                            <rect x="0" y="0" width="50" height="360" fill="#4b3224"/>
+                            <rect x="590" y="0" width="50" height="360" fill="#4b3224"/>
+                            <rect x="48" y="28" width="544" height="282" rx="8" fill="none" stroke="#291911" stroke-width="8"/>
+                            <line x1="48" y1="312" x2="592" y2="312" stroke="#75523d" stroke-width="3"/>
+                            <path d="M52 340 Q320 326 588 340 L588 360 L52 360 Z" fill="#2d5a46"/>
+                        </svg>
                     </div>
-                    <canvas id="fog-canvas" class="absolute inset-0 w-full h-full cursor-crosshair z-[2]"></canvas>
+                    <canvas id="fog-canvas" class="absolute inset-0 w-full h-full cursor-crosshair z-[4]"></canvas>
                 `;
+                // 優先載入山坡影片，失敗退回山坡插圖，再失敗保留上方同色系 SVG
+                (() => {
+                    const sceneryLayer = box.firstElementChild;
+                    const tryFogImage = () => {
+                        const img = new Image();
+                        img.src = 'images/hillside.jpg';
+                        img.alt = '黃昏山坡';
+                        img.className = 'absolute inset-0 w-full h-full object-cover';
+                        img.onload = () => { sceneryLayer.innerHTML = ''; sceneryLayer.appendChild(img); };
+                    };
+                    const vid = document.createElement('video');
+                    vid.src = 'videos/hillside.mp4';
+                    vid.muted = true;
+                    vid.loop = true;
+                    vid.autoplay = true;
+                    vid.playsInline = true;
+                    vid.setAttribute('muted', '');
+                    vid.setAttribute('playsinline', '');
+                    vid.setAttribute('webkit-playsinline', '');
+                    vid.preload = 'auto';
+                    vid.className = 'absolute inset-0 w-full h-full object-cover pointer-events-none';
+                    vid.addEventListener('loadeddata', () => {
+                        vid.play().catch(() => {});
+                        sceneryLayer.innerHTML = '';
+                        sceneryLayer.appendChild(vid);
+                    });
+                    vid.addEventListener('error', tryFogImage);
+                })();
                 wrap.appendChild(box);
 
                 const hint = document.createElement('p');
@@ -2215,8 +2289,18 @@
                     canvas.width = Math.max(240, Math.floor(rect.width));
                     canvas.height = Math.max(120, Math.floor(rect.height));
                     ctx.globalCompositeOperation = 'source-over';
-                    ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+                    ctx.fillStyle = 'rgba(240, 230, 222, 0.88)';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    // 細小水珠斑點，讓霧面讀起來是玻璃上的凝結水氣
+                    ctx.fillStyle = 'rgba(255, 252, 245, 0.55)';
+                    for (let i = 0; i < 260; i++) {
+                        const dx = Math.random() * canvas.width;
+                        const dy = Math.random() * canvas.height;
+                        const dr = 0.6 + Math.random() * 1.7;
+                        ctx.beginPath();
+                        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 };
                 setupFog();
 
@@ -2623,7 +2707,43 @@
         /* =====================================================================
            9. 終點站復古乘車券結果頁與分享
            ===================================================================== */
+        function loadResultVisual() {
+            const box = $('res-visual');
+            if (!box || box.dataset.loaded) return;
+            const show = (el) => {
+                box.innerHTML = '';
+                box.appendChild(el);
+                box.classList.remove('hidden');
+                box.dataset.loaded = '1';
+            };
+            const tryImage = () => {
+                const img = new Image();
+                img.src = 'images/intro_3.jpg';
+                img.alt = '黃昏終點站';
+                img.className = 'absolute inset-0 w-full h-full object-cover';
+                img.onload = () => show(img);
+                img.onerror = () => { box.classList.add('hidden'); };
+            };
+            const vid = document.createElement('video');
+            vid.src = 'videos/terminal_wave.mp4';
+            vid.muted = true;
+            vid.loop = true;
+            vid.autoplay = true;
+            vid.playsInline = true;
+            vid.setAttribute('muted', '');
+            vid.setAttribute('playsinline', '');
+            vid.setAttribute('webkit-playsinline', '');
+            vid.preload = 'auto';
+            vid.className = 'absolute inset-0 w-full h-full object-cover pointer-events-none';
+            vid.addEventListener('loadeddata', () => {
+                vid.play().catch(() => {});
+                show(vid);
+            });
+            vid.addEventListener('error', tryImage);
+        }
+
         function renderResult() {
+            loadResultVisual();
             setHud('終點站乘車券', '終点・乗車券');
             setProgress(100);
             setTheme('bg-crossing', false);
