@@ -1817,56 +1817,28 @@
             const videoSrc = VIDEO_MAP[key];
             if (!videoSrc) return;
 
-            // 自動嘗試多種常見放置路徑（避免資料夾層級或大小寫不同而讀不到）
-            const fileName = videoSrc.split('/').pop();
-            const candidates = [
-                videoSrc,
-                fileName,
-                `Videos/${fileName}`,
-                `images/${fileName}`
-            ];
-
-            let attempt = 0;
             const vid = document.createElement('video');
+            vid.src = videoSrc;
             vid.muted = true;
-            vid.defaultMuted = true;
             vid.loop = true;
             vid.autoplay = true;
             vid.playsInline = true;
             vid.setAttribute('muted', '');
-            vid.setAttribute('autoplay', '');
-            vid.setAttribute('loop', '');
             vid.setAttribute('playsinline', '');
             vid.setAttribute('webkit-playsinline', '');
             vid.preload = 'auto';
-            vid.className = 'auto-bg-video absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 z-[6] pointer-events-none';
+            vid.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 z-[6] pointer-events-none';
 
-            const showVideo = () => {
+            vid.addEventListener('loadeddata', () => {
                 vid.play().catch(() => {});
                 vid.classList.remove('opacity-0');
                 vid.classList.add('opacity-100');
-            };
-
-            vid.addEventListener('loadeddata', showVideo);
-            vid.addEventListener('canplay', showVideo);
-            vid.addEventListener('playing', showVideo);
-
+            });
             vid.addEventListener('error', () => {
-                attempt++;
-                if (attempt < candidates.length) {
-                    vid.src = candidates[attempt];
-                    vid.load();
-                    vid.play().catch(() => {});
-                } else {
-                    vid.remove();
-                }
+                vid.remove();
             });
 
-            vid.src = candidates[0];
             container.appendChild(vid);
-            vid.load();
-            vid.play().catch(() => {});
-            if (vid.readyState >= 2) showVideo();
         }
 
         function renderVisualInto(container, key, enableKenBurns = true) {
@@ -2736,7 +2708,6 @@
         $('btn-start-game').addEventListener('click', () => {
             sound.init();
             sound.playClick();
-            document.querySelectorAll('video.auto-bg-video').forEach(v => v.play().catch(() => {}));
             runPrologueStress();
         });
 
