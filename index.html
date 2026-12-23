@@ -173,6 +173,23 @@
 
         /* 章節內視覺交叉淡化（與章節過場同節奏） */
         #visual-content { transition: opacity 0.6s ease; }
+
+        /* 單一手機版面：所有寬度皆為置中手機欄，不做電腦版寬版面 */
+        html, body { overflow-x: hidden; }
+        @media (min-width: 768px) {
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 1;
+                background:
+                    linear-gradient(90deg, rgba(10, 8, 24, 0.55) 0%, rgba(10, 8, 24, 0) calc(50% - 215px), rgba(10, 8, 24, 0) calc(50% + 215px), rgba(10, 8, 24, 0.55) 100%);
+            }
+            main {
+                box-shadow: 0 0 80px rgba(0, 0, 0, 0.45);
+            }
+        }
     </style>
 </head>
 <body class="bg-dusk min-h-screen flex flex-col selection:bg-amber-400/30">
@@ -181,7 +198,7 @@
         <div class="w-full h-1 bg-black/20">
             <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-orange-400 transition-all duration-700" style="width: 0%;"></div>
         </div>
-        <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="max-w-[430px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
             <div id="hud-location" class="flex items-baseline gap-2 opacity-0 transition-opacity duration-500">
                 <span id="hud-title" class="text-xs sm:text-sm font-medium tracking-wide"></span>
                 <span id="hud-sub" class="text-[10px] opacity-65 tracking-wider"></span>
@@ -208,7 +225,7 @@
 
     <!-- 站間黑場過場遮罩 -->
     <div id="transition-overlay" class="fixed inset-0 z-50 bg-[#0f0e1a] flex flex-col items-center justify-center text-center px-6 opacity-0 pointer-events-none transition-opacity duration-700">
-        <div class="w-full max-w-xl mx-auto flex flex-col items-center">
+        <div class="w-full max-w-[430px] mx-auto flex flex-col items-center">
             <p id="trans-sub" class="text-xs tracking-[0.35em] text-amber-300/70 mb-2"></p>
             <h2 id="trans-title" class="font-serif-tc text-2xl sm:text-3xl text-amber-50 tracking-widest"></h2>
             <div class="w-10 h-[1px] bg-amber-300/40 mt-5"></div>
@@ -221,7 +238,7 @@
     </div>
 
     <!-- 主內容區 -->
-    <main class="relative z-10 flex-1 w-full max-w-xl mx-auto px-4 pt-16 pb-12 flex flex-col justify-center">
+    <main class="relative z-10 flex-1 w-full max-w-[430px] mx-auto px-4 pt-16 pb-12 flex flex-col justify-center">
 
         <!-- =================================================================
              畫面 1：極簡首頁
@@ -428,7 +445,9 @@
             hillside_moving: 'videos/hillside.mp4',
             redbean_stall: 'videos/redbean_stall.mp4',
             redbean_stall_xiaoyu: 'videos/redbean_stall.mp4',
-            terminal_platform: 'videos/terminal_wave.mp4'
+            terminal_platform: 'videos/terminal_wave.mp4',
+            office: 'videos/office.mp4',
+            crossing_moving: 'videos/crossing.mp4'
         };
 
         /* =====================================================================
@@ -1193,6 +1212,29 @@
 
         const sound = new SoundEngine();
 
+        /* 真人感車站廣播人聲（audio/announce_*.mp3；檔案不存在時靜默退回既有提示音） */
+        let currentAnnouncement = null;
+        function stopAnnouncement() {
+            if (currentAnnouncement) {
+                try { currentAnnouncement.pause(); currentAnnouncement.currentTime = 0; } catch (e) {}
+                currentAnnouncement = null;
+            }
+        }
+        function playAnnouncement(name) {
+            if (!sound.enabled) return;
+            stopAnnouncement();
+            try {
+                const a = new Audio('audio/announce_' + name + '.mp3');
+                a.preload = 'auto';
+                a.volume = 0.95;
+                currentAnnouncement = a;
+                a.addEventListener('error', () => { if (currentAnnouncement === a) currentAnnouncement = null; });
+                a.addEventListener('ended', () => { if (currentAnnouncement === a) currentAnnouncement = null; });
+                const pr = a.play();
+                if (pr && pr.catch) pr.catch(() => { if (currentAnnouncement === a) currentAnnouncement = null; });
+            } catch (e) { currentAnnouncement = null; }
+        }
+
         /* =====================================================================
            2. 吉卜力風 SVG 場景庫（優先偵測 videos/*.mp4 → 次選 images/*.jpg → 內建 SVG）
            ===================================================================== */
@@ -1859,6 +1901,7 @@
             }
             if (key === 'crossing_moving') {
                 renderMovingCrossingWindow(container);
+                attachVideoIfAvailable(container, key);
                 return;
             }
 
@@ -2136,7 +2179,7 @@
         function runDeparture2() {
             setProgress(26);
             sound.playStationBroadcast(true);
-            setTimeout(() => sound.playDepartureAnnouncement(), 1350);
+            setTimeout(() => playAnnouncement('departure'), 1550);
             setTimeout(() => sound.playDoorAction('open'), 2200);
             setVisual('intro_1', '🚉 17:31 · 黃昏月台', false);
             setNarrative('旁白', '17:31', '📢 月台廣播：「列車即將發車，請還沒上車的旅客儘速上車。」\n\n傍晚五點半，隔壁月台的快車擠滿了人。這班慢車剛好進站，車廂裡亮著暖黃色的燈。心裡突然有種好像跟平常不太一樣的感覺，但實在太累了，車上又難得有空位，就趕緊上了車。');
@@ -2457,6 +2500,7 @@
             setProgress(59);
             sound.startNatureAmbience(false);
             setVisual('intro_2', '🚉 山坡小站 · 停靠十五分鐘', false);
+            setTimeout(() => playAnnouncement('crossing_wait'), 600);
             setNarrative('車廂廣播', '17:39', '📢 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，你決定下車走走。');
 
             revealBottomArea(area => {
@@ -2501,6 +2545,20 @@
                 svgWrap.innerHTML = getRedBeanCakesSvg(false);
                 box.appendChild(svgWrap);
 
+                // 紅豆餅特寫動畫（載入成功才在掰開時取代 SVG，失敗保留原圖）
+                const closeupVid = document.createElement('video');
+                closeupVid.src = 'videos/redbean_closeup.mp4';
+                closeupVid.muted = true;
+                closeupVid.loop = true;
+                closeupVid.playsInline = true;
+                closeupVid.setAttribute('muted', '');
+                closeupVid.setAttribute('playsinline', '');
+                closeupVid.setAttribute('webkit-playsinline', '');
+                closeupVid.preload = 'auto';
+                closeupVid.className = 'hidden w-full aspect-[16/9] object-cover rounded-2xl border border-amber-300/20';
+                closeupVid.addEventListener('error', () => closeupVid.remove());
+                box.insertBefore(closeupVid, svgWrap);
+
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer';
@@ -2510,6 +2568,14 @@
                 btn.addEventListener('click', () => {
                     btn.disabled = true;
                     sound.playRedBeanCakeSplit();
+                    const showCloseup = () => {
+                        if (!closeupVid.isConnected) return;
+                        closeupVid.classList.remove('hidden');
+                        svgWrap.classList.add('hidden');
+                        closeupVid.play().catch(() => {});
+                    };
+                    if (closeupVid.readyState >= 2) showCloseup();
+                    else closeupVid.addEventListener('loadeddata', showCloseup, { once: true });
                     svgWrap.innerHTML = getRedBeanCakesSvg(true);
                     svgWrap.style.transform = 'scale(1.06)';
 
@@ -2611,6 +2677,7 @@
             setProgress(88);
             sound.playLevelCrossing();
             setTimeout(() => sound.playStationBroadcast(true), 2400);
+            setTimeout(() => playAnnouncement('terminal'), 4000);
 
             setVisual('crossing_moving', '🚦 傍晚 · 通過平交道', false);
             setTimeout(() => {
@@ -2815,6 +2882,7 @@
             const on = sound.toggle();
             $('sound-icon').textContent = on ? '🔊' : '🔇';
             $('sound-label').textContent = on ? '聲音開' : '靜音';
+            if (!on) stopAnnouncement();
         });
 
         const handleTestRailSound = () => {
