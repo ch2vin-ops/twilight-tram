@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>黃昏電車｜第一部曲</title>
+    <title>黃昏電車｜五分鐘的小旅行・自我覺察小遊戲</title>
+    <meta name="description" content="《黃昏電車》是一趟五分鐘的小旅行，也是一個自我覺察小遊戲：搭一班傍晚的慢車，透過幾個小選擇，看看此刻的心比較靠近哪種狀態。放鬆、留白，拿到今晚的狀態乘車券。">
+    <meta name="keywords" content="自我覺察,放鬆,黃昏電車,狀態乘車券,療癒小遊戲,小旅行">
+    <link rel="canonical" href="https://ch2vin-ops.github.io/twilight-tram/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="黃昏電車">
+    <meta property="og:title" content="黃昏電車｜五分鐘的小旅行・自我覺察小遊戲">
+    <meta property="og:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的心比較靠近哪裡，拿到今晚的狀態乘車券。">
+    <meta property="og:image" content="https://ch2vin-ops.github.io/twilight-tram/images/poster_intro_1.jpg">
+    <meta property="og:url" content="https://ch2vin-ops.github.io/twilight-tram/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="黃昏電車｜五分鐘的小旅行・自我覺察小遊戲">
+    <meta name="twitter:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的心比較靠近哪裡。">
+    <meta name="twitter:image" content="https://ch2vin-ops.github.io/twilight-tram/images/poster_intro_1.jpg">
     <!-- 載入 Tailwind CSS 與中文字體 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,6 +191,24 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
 
+        /* 對白／敘述分段樣式：旁白、小雨、你、廣播、提問一眼分清，融入黃昏繪本風 */
+        .seg { border-radius: 14px; padding: 9px 12px; margin: 0 0 10px; }
+        .seg:last-child { margin-bottom: 0; }
+        .seg-label { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.14em; padding:1px 8px; border-radius:999px; margin-bottom:5px; }
+        .seg-narrator { color: inherit; opacity:.92; }
+        .seg-narrator .seg-label { background:rgba(148,163,184,.22); color:#cbd5e1; border:1px solid rgba(148,163,184,.35); }
+        .seg-xiaoyu { background:linear-gradient(135deg, rgba(251,191,36,.16), rgba(244,114,182,.10)); border:1px solid rgba(251,191,36,.35); border-left:4px solid rgba(251,191,36,.85); }
+        .seg-xiaoyu .seg-label { background:rgba(251,191,36,.28); color:#fde68a; border:1px solid rgba(251,191,36,.45); }
+        .seg-player { background:rgba(125,211,252,.10); border:1px solid rgba(125,211,252,.28); border-left:4px solid rgba(125,211,252,.75); margin-left:22px; }
+        .seg-player .seg-label { background:rgba(125,211,252,.22); color:#bae6fd; border:1px solid rgba(125,211,252,.4); }
+        .seg-announce { background:rgba(100,116,139,.22); border:1px dashed rgba(148,163,184,.5); font-size:.94em; }
+        .seg-announce .seg-label { background:rgba(100,116,139,.4); color:#e2e8f0; border:1px solid rgba(148,163,184,.5); }
+        .seg-question { background:rgba(251,191,36,.08); border-left:4px solid rgba(251,191,36,.55); }
+        .seg-question .seg-label { background:rgba(251,191,36,.18); color:#fde68a; border:1px solid rgba(251,191,36,.35); }
+        .seg-inner { opacity:.88; font-style:italic; }
+        .seg-inner .seg-label { background:rgba(167,139,250,.18); color:#ddd6fe; border:1px solid rgba(167,139,250,.35); }
+        .bg-stress .seg-narrator .seg-label { background:rgba(100,116,139,.16); color:#475569; border-color:rgba(100,116,139,.35); }
+        .bg-stress .seg-question .seg-label { color:#92400e; }
         /* 章節內視覺交叉淡化（與章節過場同節奏） */
         #visual-content { transition: opacity 0.6s ease; }
 
@@ -278,6 +309,7 @@
                         <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">🎧 建議開啟聲音或戴耳機</span>
                         <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">✨ 身體覺察 × 五感微互動</span>
                     </div>
+                    <p class="text-[11px] text-slate-200/60 leading-relaxed pt-1">這是一個自我覺察小遊戲，不是心理診斷或治療；結果僅供參考。若此刻很不舒服，請找信任的人聊聊，或尋求專業協助。</p>
                 </div>
 
                 <div class="space-y-3 pt-1">
@@ -353,6 +385,12 @@
                     </div>
                 </div>
 
+                <!-- 先白話：今晚狀態直白說明 -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-white/70 border border-amber-900/20">
+                    <p class="text-[11px] font-bold tracking-wider text-amber-900/80 mb-1">先說結論 · 今晚的狀態</p>
+                    <p id="res-plain" class="text-[15px] sm:text-base font-semibold text-stone-900 leading-relaxed"></p>
+                </div>
+
                 <!-- 一句話速寫 -->
                 <div class="mt-4 p-3.5 rounded-2xl bg-amber-900/5 border border-amber-900/10">
                     <p id="res-oneliner" class="text-sm sm:text-[15px] font-medium text-amber-950 leading-relaxed"></p>
@@ -369,6 +407,7 @@
                         <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的心，比較靠近哪裡</p>
                         <span class="text-[10px] text-stone-500">三種狀態的比例，依沿途選擇繪製</span>
                     </div>
+                    <p id="res-spectrum-plain" class="text-xs leading-relaxed text-stone-700"></p>
                     <div class="space-y-2.5">
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
@@ -421,6 +460,25 @@
 
             <!-- 底部操作按鈕 -->
             <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="btn-share-line" type="button"
+                        class="py-3 px-2 rounded-2xl bg-[#06C755]/90 hover:bg-[#06C755] active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all cursor-pointer">
+                        分享到 LINE
+                    </button>
+                    <button id="btn-share-threads" type="button"
+                        class="py-3 px-2 rounded-2xl bg-black/70 hover:bg-black/85 active:scale-[0.98] text-white font-bold text-sm border border-white/25 shadow-lg transition-all cursor-pointer">
+                        分享到 Threads
+                    </button>
+                    <button id="btn-share-link" type="button"
+                        class="py-3 px-2 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-[0.98] text-amber-100 font-bold text-sm border border-white/20 shadow-lg transition-all cursor-pointer">
+                        複製連結
+                    </button>
+                </div>
+                <button id="btn-share-image" type="button"
+                    class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-purple-400/80 to-orange-400/80 hover:from-purple-300/80 hover:to-orange-300/80 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all cursor-pointer">
+                    下載結果圖（貼 IG 限動）
+                </button>
+                <p class="text-center text-[11px] text-amber-100/60 leading-relaxed">這是一個自我覺察小遊戲，不是心理診斷或治療；結果僅供參考。若此刻很不舒服，請找信任的人聊聊，或尋求專業協助。</p>
                 <button id="btn-copy-share" type="button"
                     class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-[0.98] text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer">
                     複製分享結果
@@ -1907,16 +1965,19 @@
         const PROFILES = {
             care: {
                 title: '習慣先顧好別人的撐場旅人',
+                plain: '最近把很多力氣花在照顧別人的感受、撐住場面，自己其實有點累了。今晚先不用再顧別人，先休息。',
                 oneLiner: '你總是把大家的期待扛在肩上，卻常常忘了自己也需要坐下來喘口氣。',
                 body: '一整天下來，你的大腦就像開著十幾個分頁的筆電，即使已經下班，還是會下意識確認還有沒有漏接的訊息。\n\n這不是你的錯，而是你一直很努力想把事情做好。今晚抵達終點站後，試著把「可靠的大人」先掛在衣架上，讓自己單純當個有點累、需要熱食和休息的普通人吧。'
             },
             guard: {
                 title: '把疲憊收在安靜角落的守望者',
+                plain: '最近比較想把自己收好、和別人留一點距離。這通常是累了、需要安靜喘口氣的訊號，不是你不好相處。',
                 oneLiner: '你用理性與距離保護著耗電的自己，其實心裡只是很想好好安靜一下。',
                 body: '面對讓人煩躁的訊息和耗能的應對，你習慣把情緒先收起來、等回到安全的地方再慢慢消化。\n\n這份界線其實保護了你很多次。今晚不需要強迫自己一定要多有活力，只要允許自己在熱騰騰的香氣和微風裡，稍微卸下一點防備，就已經很棒了。'
             },
             still: {
                 title: '懂得在黃昏裡留白的感官散步者',
+                plain: '最近比較能回到自己身上，感覺風、光和食物，狀態相對鬆。累的時候，你還找得到讓自己慢下來的方法。',
                 oneLiner: '即使今天過得很重，你依然保留著感受微風、晚霞與熱食物的能力。',
                 body: '在步調快得讓人喘不過氣的日常裡，你還記得怎麼停下來看窗外的光影、怎麼單純享受一口剛烤好的紅豆餅。\n\n這份能把自己拉回五感當下的直覺，是非常珍貴的自我修復力。帶著這份餘溫回家吧，今晚值得睡個好覺。'
             }
@@ -2088,13 +2149,60 @@
             frame.classList.toggle('tram-sway', onTram);
         }
 
+        // 對白分段：段落開頭可用 [旁白][小雨][你][廣播][提問][心裡] 標明說話者；
+        // 未標記者依 speaker 參數歸類，讓玩家一眼分清誰在說話。
+        const SEG_TYPES = {
+            '旁白': ['seg-narrator', '旁白'],
+            '小雨': ['seg-xiaoyu', '小雨'],
+            '米色外套的女生': ['seg-xiaoyu', '米色外套的女生'],
+            '你': ['seg-player', '你'],
+            '廣播': ['seg-announce', '廣播'],
+            '車廂廣播': ['seg-announce', '車廂廣播'],
+            '提問': ['seg-question', '想一想'],
+            '心裡': ['seg-inner', '心裡的聲音']
+        };
+        function renderNarrative(speaker, text) {
+            const el = $('narrative-text');
+            el.innerHTML = '';
+            const defaultType = SEG_TYPES[speaker] ? speaker : '旁白';
+            text.split(/\n\n+/).forEach(rawPara => {
+                let para = rawPara.trim();
+                if (!para) return;
+                let type = defaultType;
+                const m = para.match(/^\[(旁白|小雨|米色外套的女生|你|廣播|車廂廣播|提問|心裡)\]\s*/);
+                if (m) { type = m[1]; para = para.slice(m[0].length); }
+                else if (para.startsWith('📢')) { type = '廣播'; para = para.replace(/^📢\s*/, ''); }
+                else if (/^（/.test(para)) { type = '旁白'; }
+                const [cls, label] = SEG_TYPES[type] || SEG_TYPES['旁白'];
+                const div = document.createElement('div');
+                div.className = 'seg ' + cls;
+                const tag = document.createElement('span');
+                tag.className = 'seg-label';
+                tag.textContent = label;
+                div.appendChild(tag);
+                para.split('\n').forEach((line, i) => {
+                    if (i > 0) div.appendChild(document.createElement('br'));
+                    div.appendChild(document.createTextNode(line));
+                });
+                el.appendChild(div);
+            });
+        }
         function setNarrative(speaker, time, text) {
-            $('speaker-tag').textContent = speaker;
+            const tag = $('speaker-tag');
+            tag.textContent = speaker;
+            // 說話者標籤配色：小雨暖金、廣播灰藍、旁白中性
+            if (speaker === '小雨' || speaker === '米色外套的女生') {
+                tag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/35 text-amber-100 border border-amber-300/60';
+            } else if (speaker.includes('廣播')) {
+                tag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-400/25 text-slate-100 border border-slate-300/40';
+            } else {
+                tag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/20';
+            }
             $('time-tag').textContent = time;
             const el = $('narrative-text');
             el.classList.remove('animate-fade-up');
             void el.offsetWidth;
-            el.textContent = text;
+            renderNarrative(speaker, text);
             el.classList.add('animate-fade-up');
         }
 
@@ -2291,7 +2399,7 @@
             sound.startBgm();
             setProgress(14);
             setVisual('office', '🌇 17:29 · 世界安靜了一秒', false);
-            setNarrative('旁白', '17:29', '筆電螢幕闔上，刺眼的白光與通知聲戛然而止。\n\n先別急著起身收拾東西。停個幾秒，感覺一下此刻的身體——肩膀，是不是還偷偷聳著？');
+            setNarrative('旁白', '17:29', '[旁白] 筆電螢幕闔上，刺眼的白光與通知聲戛然而止。\n\n[提問] 先別急著起身收拾東西。停個幾秒，感覺一下此刻的身體——肩膀，是不是還偷偷聳著？');
 
             const opts = [
                 { label: '真的耶，我現在放下來一點', type: 'still', reply: '肩膀往下沉了一公分，連帶著背好像也沒那麼緊了。' },
@@ -2329,7 +2437,7 @@
             setTimeout(() => playAnnouncement('departure'), 1550);
             setTimeout(() => sound.playDoorAction('open'), 2200);
             setVisual('departure_platform', '🚉 17:31 · 黃昏月台', false);
-            setNarrative('旁白', '17:31', '📢 月台廣播：「列車即將發車，請還沒上車的旅客儘速上車。」\n\n傍晚五點半，隔壁月台的快車擠滿了人。這班慢車剛好進站，車廂裡亮著暖黃色的燈。心裡突然有種好像跟平常不太一樣的感覺，但實在太累了，車上又難得有空位，就趕緊上了車。');
+            setNarrative('旁白', '17:31', '[廣播] 月台廣播：「列車即將發車，請還沒上車的旅客儘速上車。」\n\n[旁白] 傍晚五點半，隔壁月台的快車擠滿了人。這班慢車剛好進站，車廂裡亮著暖黃色的燈。心裡突然有種好像跟平常不太一樣的感覺，但實在太累了，車上又難得有空位，就趕緊上了車。');
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('走進車廂', () => {
                     sound.stopNatureAmbience();
@@ -2586,7 +2694,7 @@
 
         function runAct1BodyCheck2() {
             setProgress(49);
-            setNarrative('旁白', '17:34', '抹開窗霧後，車廂裡微涼的空氣拂過臉頰，絨布座椅比想像中軟。\n\n趁現在沒人打擾，稍微感覺一下此刻的身體——你現在哪裡最有感？（照真實的感覺點就好）');
+            setNarrative('旁白', '17:34', '[旁白] 抹開窗霧後，車廂裡微涼的空氣拂過臉頰，絨布座椅比想像中軟。\n\n[提問] 趁現在沒人打擾，稍微感覺一下此刻的身體——你現在哪裡最有感？（照真實的感覺點就好）');
 
             const bodyOpts = [
                 {
@@ -2632,7 +2740,7 @@
         function runAct1Hillside() {
             setProgress(56);
             setVisual('hillside_moving', '🌄 窗外 · 黃昏山坡與老房子', true);
-            setNarrative('旁白', '17:36', '列車平穩地往前開，橘紅色的晚霞落在山坡與老房子的屋瓦上，幾戶人家的廚房亮起暖黃色的燈。\n\n聽著車輪規律的節奏，看著窗外往後滑過的光影——在看窗外的你，現在感覺怎麼樣？腦袋裡正在想什麼？');
+            setNarrative('旁白', '17:36', '[旁白] 列車平穩地往前開，橘紅色的晚霞落在山坡與老房子的屋瓦上，幾戶人家的廚房亮起暖黃色的燈。\n\n[提問] 聽著車輪規律的節奏，看著窗外往後滑過的光影——在看窗外的你，現在感覺怎麼樣？腦袋裡正在想什麼？');
 
             const hillsideChoices = [
                 {
@@ -2685,7 +2793,7 @@
             sound.startNatureAmbience(false);
             setVisual('intro_2', '🚉 山坡小站 · 停靠十五分鐘', false);
             setTimeout(() => playAnnouncement('crossing_wait'), 600);
-            setNarrative('車廂廣播', '17:39', '📢 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，就下車走走吧。');
+            setNarrative('車廂廣播', '17:39', '[車廂廣播] 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n[旁白] 車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，就下車走走吧。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('走下車門透透氣 ▸', runAct2RedBeanArrive));
@@ -2708,7 +2816,7 @@
         function runAct2XiaoYuAsk() {
             setProgress(66);
             setVisual('redbean_stall_xiaoyu', '🌅 山坡小站 · 巧遇同車乘客', false);
-            setNarrative('米色外套的女生', '17:41', '就在猶豫的時候，身旁傳來一個輕快的聲音。轉頭一看，是剛才坐在車廂斜對面、穿米色外套的女生。\n\n「那個……不好意思，紅豆跟奶油我都好想吃，但買兩個太多了，怕等下晚餐吃不下。你願意跟我分嗎？我們一人一半。」\n\n有點訝異，但這個提議剛好解決了剛剛的遲疑。');
+            setNarrative('米色外套的女生', '17:41', '[旁白] 就在猶豫的時候，身旁傳來一個輕快的聲音。轉頭一看，是剛才坐在車廂斜對面、穿米色外套的女生。\n\n[米色外套的女生] 「那個……不好意思，紅豆跟奶油我都好想吃，但買兩個太多了，怕等下晚餐吃不下。你願意跟我分嗎？我們一人一半。」\n\n[心裡] 有點訝異，但這個提議剛好解決了剛剛的遲疑。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('「好啊，剛好我也在猶豫。」', runAct2RedBeanSplit));
@@ -2788,7 +2896,7 @@
 
         function runAct2XiaoYuIntro() {
             setProgress(74);
-            setNarrative('小雨', '17:43', '她接過各半顆紅豆餅，用熟絡又自然的口吻笑著說：\n「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n有點不好意思：「其實我剛剛也在猶豫。」\n她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
+            setNarrative('小雨', '17:43', '[旁白] 兩人各拿著半顆紅豆餅。她用熟絡又自然的口吻笑著說：\n\n[小雨] 「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n[你] 有點不好意思地說：「其實我剛剛也在猶豫。」\n\n[小雨] 她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('繼續 ▸', runAct2InnerReflection));
@@ -2797,7 +2905,7 @@
 
         function runAct2InnerReflection() {
             setProgress(78);
-            setNarrative('旁白', '17:44', '心裡想，真是個好有熱情的人；反觀自己，好像被工作和生活壓得很重，下班之後常常都不想說話。\n\n小雨看著咬下一口紅豆餅的樣子，輕輕笑了一下：\n「你是不是每次累到不想說話的時候，只要吃到熱的東西，眉頭就會稍微鬆開一點？」');
+            setNarrative('旁白', '17:44', '[心裡] 心裡想，真是個好有熱情的人；反觀自己，好像被工作和生活壓得很重，下班之後常常都不想說話。\n\n[旁白] 小雨看著你咬下一口紅豆餅的樣子，輕輕笑了一下，問：\n\n[小雨] 「你是不是每次累到不想說話的時候，只要吃到熱的東西，眉頭就會稍微鬆開一點？」');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('繼續 ▸', runAct2CoreQuestion));
@@ -2806,26 +2914,26 @@
 
         function runAct2CoreQuestion() {
             setProgress(82);
-            setNarrative('小雨', '17:45', '她吹了吹手裡溫熱的紅豆餅，望著慢慢暗下來的山坡問道：\n「我覺得啊，不用趕路、不用管手機的訊息，就這樣吹著晚風、聞著剛烤好的紅豆餅香氣，舌頭嚐到外皮微脆、裡面熱呼呼又甜甜的紅豆和奶油，那種感覺真的很棒，你覺得呢？」');
+            setNarrative('小雨', '17:45', '[旁白] 小雨吹了吹手裡溫熱的紅豆餅，望著慢慢暗下來的山坡問道：\n\n[小雨] 「我覺得啊，不用趕路、不用管手機的訊息，就這樣吹著晚風、聞著剛烤好的紅豆餅香氣，舌頭嚐到外皮微脆、裡面熱呼呼又甜甜的紅豆和奶油，那種感覺真的很棒，你覺得呢？」');
 
             const choices = [
                 {
                     stance: 'care',
                     label: '其實有點怪耶，不看一下手機總覺得哪裡不踏實',
-                    reply1: '小雨笑著點點頭：「哈，被工作追習慣了喔？剛停下來確實會有點不習慣。」',
-                    reply2: '「沒關係，今天先這樣吃一口就好，明天的事明天再說。」\n\n（現在，把正拿著手機或握著滑鼠的那隻手，稍微換個更舒服的姿勢吧。）'
+                    reply1: '[小雨] 小雨笑著點點頭：「哈，被工作追習慣了喔？剛停下來確實會有點不習慣。」',
+                    reply2: '[小雨] 「沒關係，今天先這樣吃一口就好，明天的事明天再說。」\n\n[旁白] （現在，把正拿著手機或握著滑鼠的那隻手，稍微換個更舒服的姿勢吧。）'
                 },
                 {
                     stance: 'guard',
                     label: '老實說今天煩到頭有點痛，但剛剛那口真的蠻好吃的',
-                    reply1: '小雨眼睛亮了一下：「對吧！忙了一整天，還能感覺到『好好吃』，其實就已經很棒了。」',
-                    reply2: '「外皮脆脆的、裡面熱熱的，好像真的會讓人稍微活過來一點。」\n\n（現在，把正拿著手機或握著滑鼠的那隻手，稍微放鬆一點點吧。）'
+                    reply1: '[小雨] 小雨眼睛亮了一下：「對吧！忙了一整天，還能感覺到『好好吃』，其實就已經很棒了。」',
+                    reply2: '[小雨] 「外皮脆脆的、裡面熱熱的，好像真的會讓人稍微活過來一點。」\n\n[旁白] （現在，把正拿著手機或握著滑鼠的那隻手，稍微放鬆一點點吧。）'
                 },
                 {
                     stance: 'still',
                     label: '蠻爽的啊，好久沒有這樣什麼都不想、單純吃東西了',
-                    reply1: '小雨微笑著看你：「你剛才眉頭真的鬆開了喔。」',
-                    reply2: '「偶爾這樣吹吹風、什麼都不想，單純把熱呼呼的東西吃進肚子裡，對自己好一點嘛。」\n\n（現在，感受一下拿著手機或滑鼠的手心，讓手指輕輕放鬆下來。）'
+                    reply1: '[小雨] 小雨微笑著看你：「你剛才眉頭真的鬆開了喔。」',
+                    reply2: '[小雨] 「偶爾這樣吹吹風、什麼都不想，單純把熱呼呼的東西吃進肚子裡，對自己好一點嘛。」\n\n[旁白] （現在，感受一下拿著手機或滑鼠的手心，讓手指輕輕放鬆下來。）'
                 }
             ];
 
@@ -2931,7 +3039,7 @@
             setProgress(94);
             sound.playDoorAction('open');
             setVisual('terminal_platform', '🚉 終點站 · 日常巷口月台', false);
-            setNarrative('小雨', '17:55', '車門滑開了。小雨沒有跟著起身，只是隔著車窗輕輕揮了揮手：\n\n「到站了喔。今晚回家先洗個熱水澡、好好休息吧。下次又覺得頭脹、心很躁的時候，傍晚五點半，這班車還是會開的。」');
+            setNarrative('小雨', '17:55', '[旁白] 車門滑開了。小雨沒有跟著起身，只是隔著車窗輕輕揮了揮手：\n\n[小雨] 「到站了喔。今晚回家先洗個熱水澡、好好休息吧。下次又覺得頭脹、心很躁的時候，傍晚五點半，這班車還是會開的。」');
 
             revealBottomArea(area => {
                 const card = document.createElement('div');
@@ -3003,6 +3111,7 @@
 
             const prof = PROFILES[state.stance] || PROFILES.still;
             $('res-title').textContent = prof.title;
+            $('res-plain').textContent = prof.plain || '';
             $('res-oneliner').textContent = prof.oneLiner;
             $('res-body').textContent = prof.body;
             $('res-prescription').textContent = BODY_PRESCRIPTIONS[state.bodyState] || BODY_PRESCRIPTIONS.blank;
@@ -3017,6 +3126,14 @@
             const pctGuard = Math.round(((sc.guard || 0) / sum) * 100);
             const pctStill = Math.max(0, 100 - pctCare - pctGuard);
 
+            const spectrumRows = [
+                ['顧著別人、撐著場面', pctCare, '把力氣花在照顧別人的感受上'],
+                ['把自己收好、留一點距離', pctGuard, '先退回安全的地方喘口氣'],
+                ['回到自己、感覺當下', pctStill, '能感覺風、光和食物，回到自己身上']
+            ];
+            const topRow = spectrumRows.reduce((a, b) => (b[1] > a[1] ? b : a));
+            $('res-spectrum-plain').textContent =
+                `白話翻譯：百分比是三種狀態在今晚的相對比例，加起來是 100%，不是分數、沒有好壞。今晚最高的是「${topRow[0]}」${topRow[1]}%，代表今晚最明顯的是這一面——${topRow[2]}。其他兩面也同時存在，只是比例較低。`;
             $('val-care').textContent = `${pctCare}%`;
             $('val-guard').textContent = `${pctGuard}%`;
             $('val-still').textContent = `${pctStill}%`;
@@ -3056,7 +3173,7 @@
 
         function copyShareText() {
             const prof = PROFILES[state.stance] || PROFILES.still;
-            const shareText = `🚃 我剛搭完《黃昏電車｜第一部曲》\n我的今晚車票是：【${prof.title}】\n「${prof.oneLiner}」\n\n下班覺得頭脹、心很躁的時候，不妨也花 5 分鐘搭一趟傍晚五點半的慢車。`;
+            const shareText = `🚃 我剛搭完《黃昏電車｜第一部曲》\n我的今晚車票是：【${prof.title}】\n${prof.plain}\n「${prof.oneLiner}」\n\n下班覺得頭脹、心很躁的時候，不妨也花 5 分鐘搭一趟傍晚五點半的慢車。`;
             const ta = document.createElement('textarea');
             ta.value = shareText;
             ta.style.position = 'fixed';
@@ -3070,6 +3187,161 @@
                 showToast('複製失敗，可以直接截圖車票分享喔！');
             }
             document.body.removeChild(ta);
+        }
+
+        /* =====================================================================
+           9-B. 一鍵分享（LINE／Threads／複製連結／結果圖）
+           ===================================================================== */
+        const SITE_URL = 'https://ch2vin-ops.github.io/twilight-tram/';
+
+        function buildShareText() {
+            const prof = PROFILES[state.stance] || PROFILES.still;
+            return `我在黃昏電車拿到今晚的狀態乘車券：${prof.title}。\n${prof.plain}\n「${prof.oneLiner}」\n五分鐘，看看此刻的心比較靠近哪裡。`;
+        }
+
+        function shareToLine() {
+            const url = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SITE_URL) + '&text=' + encodeURIComponent(buildShareText());
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function shareToThreads() {
+            const url = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(buildShareText() + '\n' + SITE_URL);
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        async function copySiteLink() {
+            const text = buildShareText() + '\n' + SITE_URL;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('✦ 已複製連結與分享文案，貼給朋友看看吧！');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('✦ 已複製連結與分享文案，貼給朋友看看吧！');
+                } catch (e2) {
+                    showToast('複製失敗，可以直接複製網址列的連結喔！');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth) {
+            const lines = [];
+            let line = '';
+            for (const ch of text) {
+                if (ctx.measureText(line + ch).width > maxWidth && line) {
+                    lines.push(line);
+                    line = ch;
+                } else {
+                    line += ch;
+                }
+            }
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        async function downloadShareImage() {
+            const prof = PROFILES[state.stance] || PROFILES.still;
+            const W = 1080, H = 1920;
+            const canvas = document.createElement('canvas');
+            canvas.width = W; canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            // 黃昏漸層底
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#1b1730');
+            grad.addColorStop(0.42, '#372549');
+            grad.addColorStop(0.78, '#773d52');
+            grad.addColorStop(1, '#c76b4c');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 終點站 poster 圖（載入失敗就只用漸層）
+            try {
+                const img = await new Promise((resolve, reject) => {
+                    const i = new Image();
+                    i.onload = () => resolve(i);
+                    i.onerror = reject;
+                    i.src = 'images/poster_terminal_wave.jpg';
+                });
+                const scale = Math.max(W / img.width, 980 / img.height);
+                const dw = img.width * scale, dh = img.height * scale;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 0, W, 980);
+                ctx.clip();
+                ctx.drawImage(img, (W - dw) / 2, (980 - dh) / 2, dw, dh);
+                const fade = ctx.createLinearGradient(0, 620, 0, 980);
+                fade.addColorStop(0, 'rgba(27,23,48,0)');
+                fade.addColorStop(1, 'rgba(55,37,73,1)');
+                ctx.fillStyle = fade;
+                ctx.fillRect(0, 620, W, 360);
+                ctx.restore();
+            } catch (e) {}
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(253,230,138,0.85)';
+            ctx.font = '500 34px "Noto Sans TC", sans-serif';
+            ctx.fillText('T W I L I G H T   T R A M', W / 2, 1060);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 64px "Noto Serif TC", serif';
+            ctx.fillText('黃昏電車', W / 2, 1150);
+
+            ctx.fillStyle = 'rgba(254,243,199,0.9)';
+            ctx.font = '500 36px "Noto Sans TC", sans-serif';
+            ctx.fillText('今晚的狀態乘車券', W / 2, 1230);
+
+            // 結果名（自動換行）
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 72px "Noto Serif TC", serif';
+            let y = 1360;
+            for (const line of wrapCanvasText(ctx, prof.title, W - 180)) {
+                ctx.fillText(line, W / 2, y);
+                y += 96;
+            }
+
+            // 一句話
+            ctx.fillStyle = 'rgba(254,243,199,0.95)';
+            ctx.font = '500 40px "Noto Sans TC", sans-serif';
+            y += 30;
+            for (const line of wrapCanvasText(ctx, '「' + prof.oneLiner + '」', W - 200)) {
+                ctx.fillText(line, W / 2, y);
+                y += 62;
+            }
+
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = '400 34px "Noto Sans TC", sans-serif';
+            ctx.fillText('五分鐘，看看此刻的心比較靠近哪裡', W / 2, H - 190);
+            ctx.fillStyle = 'rgba(253,230,138,0.95)';
+            ctx.font = '600 36px "Noto Sans TC", sans-serif';
+            ctx.fillText('ch2vin-ops.github.io/twilight-tram', W / 2, H - 120);
+
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) { showToast('結果圖生成失敗，可以直接截圖車票分享喔！'); return; }
+            const file = new File([blob], 'twilight-tram-result.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], text: buildShareText() + '\n' + SITE_URL });
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'twilight-tram-result.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            showToast('✦ 結果圖已下載，貼到 IG 限動吧！');
         }
 
         /* =====================================================================
@@ -3107,6 +3379,11 @@
                 }
             } catch (e) {}
         });
+
+        $('btn-share-line').addEventListener('click', () => { sound.playClick(); shareToLine(); });
+        $('btn-share-threads').addEventListener('click', () => { sound.playClick(); shareToThreads(); });
+        $('btn-share-link').addEventListener('click', () => { sound.playClick(); copySiteLink(); });
+        $('btn-share-image').addEventListener('click', () => { sound.playClick(); downloadShareImage(); });
 
         $('btn-copy-share').addEventListener('click', () => {
             sound.playClick();
