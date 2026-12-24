@@ -454,7 +454,9 @@
             redbean_stall_xiaoyu: 'videos/redbean_stall_xiaoyu.mp4',
             terminal_platform: 'videos/terminal_wave.mp4',
             office: 'videos/office.mp4',
-            crossing_moving: 'videos/crossing.mp4'
+            crossing_moving: 'videos/crossing.mp4',
+            departure_platform: 'videos/departure_platform.mp4',
+            terminal_arrival: 'videos/terminal_arrival.mp4'
         };
 
         /* =====================================================================
@@ -1968,7 +1970,7 @@
         const preloadedVideos = {};
         // 有明確終點的片段（電車進站、終點揮手）：播一次停在最後一幀，不跳回起點造成倒帶感
         // 其餘風景／微動片段已做首尾交叉淡化無縫循環，可安心 loop
-        const VIDEO_PLAY_ONCE = new Set(['intro_1', 'terminal_platform']);
+        const VIDEO_PLAY_ONCE = new Set(['intro_1', 'terminal_platform', 'terminal_arrival']);
         function posterFor(videoSrc) {
             const name = videoSrc.split('/').pop().replace(/\.mp4$/, '');
             return 'images/poster_' + name + '.jpg';
@@ -2326,7 +2328,7 @@
             sound.playStationBroadcast(true);
             setTimeout(() => playAnnouncement('departure'), 1550);
             setTimeout(() => sound.playDoorAction('open'), 2200);
-            setVisual('intro_1', '🚉 17:31 · 黃昏月台', false);
+            setVisual('departure_platform', '🚉 17:31 · 黃昏月台', false);
             setNarrative('旁白', '17:31', '📢 月台廣播：「列車即將發車，請還沒上車的旅客儘速上車。」\n\n傍晚五點半，隔壁月台的快車擠滿了人。這班慢車剛好進站，車廂裡亮著暖黃色的燈。心裡突然有種好像跟平常不太一樣的感覺，但實在太累了，車上又難得有空位，就趕緊上了車。');
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('走進車廂', () => {
@@ -2862,11 +2864,12 @@
             setTimeout(() => sound.playStationBroadcast(true), 2400);
             setTimeout(() => playAnnouncement('terminal'), 4000);
 
+            // 平交道只在行進途中出現；之後切換到日常巷口終點站緩慢進站停靠
             setVisual('crossing_moving', '🚦 傍晚 · 通過平交道', false);
             setTimeout(() => {
                 const badge = $('visual-badge');
                 if (badge && badge.textContent.includes('平交道')) {
-                    badge.textContent = '🚃 終點站 · 緩緩減速進站';
+                    setVisual('terminal_arrival', '🚃 終點站 · 緩緩減速進站', false);
                 }
             }, 5000);
             setTimeout(() => {
@@ -2874,7 +2877,7 @@
                 if (badge && badge.textContent.includes('減速')) {
                     badge.textContent = '🚉 終點站 · 停靠日常巷口月台';
                 }
-            }, 13500);
+            }, 10500);
 
             setNarrative('旁白', '17:52', '巷口的街燈啪地亮了起來，窗外的平交道與閃爍紅燈從右側緩緩滑過，遠處傳來「噹、噹、噹」的聲音。電車伴隨著進站廣播逐漸減速，穩穩滑進亮著暖黃吊燈的日常巷口月台。\n\n下車前，跟著節奏，把今天最後一口緊繃慢慢吐出來吧。');
 
