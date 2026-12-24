@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>黃昏電車｜五分鐘的小旅行・自我覺察小遊戲</title>
-    <meta name="description" content="《黃昏電車》是一趟五分鐘的小旅行，也是一個自我覺察小遊戲：搭一班傍晚的慢車，透過幾個小選擇，看看此刻的心比較靠近哪種狀態。放鬆、留白，拿到今晚的狀態乘車券。">
+    <meta name="description" content="《黃昏電車》是一趟五分鐘的小旅行，也是一個自我覺察小遊戲：搭一班傍晚的慢車，透過幾個小選擇，看看此刻的身心，是不是跟自己在一起。放鬆、留白，拿到今晚的狀態乘車券。">
     <meta name="keywords" content="自我覺察,放鬆,黃昏電車,狀態乘車券,療癒小遊戲,小旅行">
     <link rel="canonical" href="https://ch2vin-ops.github.io/twilight-tram/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="黃昏電車">
     <meta property="og:title" content="黃昏電車｜五分鐘的小旅行・自我覺察小遊戲">
-    <meta property="og:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的心比較靠近哪裡，拿到今晚的狀態乘車券。">
+    <meta property="og:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的身心，是不是跟自己在一起，拿到今晚的狀態乘車券。">
     <meta property="og:image" content="https://ch2vin-ops.github.io/twilight-tram/images/poster_intro_1.jpg">
     <meta property="og:url" content="https://ch2vin-ops.github.io/twilight-tram/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="黃昏電車｜五分鐘的小旅行・自我覺察小遊戲">
-    <meta name="twitter:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的心比較靠近哪裡。">
+    <meta name="twitter:description" content="下班後，搭一班不用想太多的電車。五分鐘，看看此刻的身心，是不是跟自己在一起。">
     <meta name="twitter:image" content="https://ch2vin-ops.github.io/twilight-tram/images/poster_intro_1.jpg">
     <!-- 載入 Tailwind CSS 與中文字體 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -302,7 +302,7 @@
                 <div class="space-y-2.5">
                     <p class="font-serif-tc text-base sm:text-lg text-amber-100">第一部曲・停下來的五分鐘</p>
                     <p class="text-xs sm:text-sm text-slate-100/90 leading-relaxed">
-                        一趟五分鐘的黃昏電車。透過幾個小選擇，看看此刻的心比較靠近哪種狀態——是還在顧著別人、把自己收好，還是慢慢回到自己身上。抵達終點時，會拿到一張今晚的狀態乘車券。不用想太多，照直覺選就好。
+                        一趟五分鐘的黃昏電車。透過幾個小選擇，看看此刻的身心，是不是跟自己在一起——是還在顧著別人、把自己收好，還是慢慢回到自己身上。抵達終點時，會拿到一張今晚的狀態乘車券。不用想太多，照直覺選就好。
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
                         <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">⏱ 預計約 5 分鐘</span>
@@ -404,7 +404,7 @@
                 <!-- 自體心理學・今晚個人狀態長度表 -->
                 <div class="mt-5 p-4 rounded-2xl bg-amber-900/5 border border-amber-900/15 space-y-3">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的心，比較靠近哪裡</p>
+                        <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的身心，有沒有跟自己在一起</p>
                         <span class="text-[10px] text-stone-500">三種狀態的比例，依沿途選擇繪製</span>
                     </div>
                     <p id="res-spectrum-plain" class="text-xs leading-relaxed text-stone-700"></p>
@@ -514,7 +514,8 @@
             office: 'videos/office.mp4',
             crossing_moving: 'videos/crossing.mp4',
             departure_platform: 'videos/departure_platform.mp4',
-            terminal_arrival: 'videos/terminal_arrival.mp4'
+            terminal_arrival: 'videos/terminal_arrival.mp4',
+            xiaoyu_closeup: 'videos/xiaoyu_closeup.mp4'
         };
 
         /* =====================================================================
@@ -2152,7 +2153,7 @@
         // 對白分段：段落開頭可用 [旁白][小雨][你][廣播][提問][心裡] 標明說話者；
         // 未標記者依 speaker 參數歸類，讓玩家一眼分清誰在說話。
         const SEG_TYPES = {
-            '旁白': ['seg-narrator', '旁白'],
+            '旁白': ['seg-narrator', ''],
             '小雨': ['seg-xiaoyu', '小雨'],
             '米色外套的女生': ['seg-xiaoyu', '米色外套的女生'],
             '你': ['seg-player', '你'],
@@ -2176,10 +2177,12 @@
                 const [cls, label] = SEG_TYPES[type] || SEG_TYPES['旁白'];
                 const div = document.createElement('div');
                 div.className = 'seg ' + cls;
-                const tag = document.createElement('span');
-                tag.className = 'seg-label';
-                tag.textContent = label;
-                div.appendChild(tag);
+                if (label) {
+                    const tag = document.createElement('span');
+                    tag.className = 'seg-label';
+                    tag.textContent = label;
+                    div.appendChild(tag);
+                }
                 para.split('\n').forEach((line, i) => {
                     if (i > 0) div.appendChild(document.createElement('br'));
                     div.appendChild(document.createTextNode(line));
@@ -2190,6 +2193,7 @@
         function setNarrative(speaker, time, text) {
             const tag = $('speaker-tag');
             tag.textContent = speaker;
+            tag.style.display = (speaker === '旁白') ? 'none' : '';
             // 說話者標籤配色：小雨暖金、廣播灰藍、旁白中性
             if (speaker === '小雨' || speaker === '米色外套的女生') {
                 tag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/35 text-amber-100 border border-amber-300/60';
@@ -2896,6 +2900,7 @@
 
         function runAct2XiaoYuIntro() {
             setProgress(74);
+            setVisual('xiaoyu_closeup', '🌅 長椅上 · 分食紅豆餅', false);
             setNarrative('小雨', '17:43', '[旁白] 兩人各拿著半顆紅豆餅。她用熟絡又自然的口吻笑著說：\n\n[小雨] 「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n[你] 有點不好意思地說：「其實我剛剛也在猶豫。」\n\n[小雨] 她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
 
             revealBottomArea(area => {
@@ -3196,7 +3201,7 @@
 
         function buildShareText() {
             const prof = PROFILES[state.stance] || PROFILES.still;
-            return `我在黃昏電車拿到今晚的狀態乘車券：${prof.title}。\n${prof.plain}\n「${prof.oneLiner}」\n五分鐘，看看此刻的心比較靠近哪裡。`;
+            return `我在黃昏電車拿到今晚的狀態乘車券：${prof.title}。\n${prof.plain}\n「${prof.oneLiner}」\n五分鐘，看看此刻的身心，是不是跟自己在一起。`;
         }
 
         function shareToLine() {
@@ -3318,7 +3323,7 @@
 
             ctx.fillStyle = 'rgba(255,255,255,0.85)';
             ctx.font = '400 34px "Noto Sans TC", sans-serif';
-            ctx.fillText('五分鐘，看看此刻的心比較靠近哪裡', W / 2, H - 190);
+            ctx.fillText('五分鐘，看看此刻的身心，是不是跟自己在一起', W / 2, H - 190);
             ctx.fillStyle = 'rgba(253,230,138,0.95)';
             ctx.font = '600 36px "Noto Sans TC", sans-serif';
             ctx.fillText('ch2vin-ops.github.io/twilight-tram', W / 2, H - 120);
