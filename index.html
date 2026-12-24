@@ -164,6 +164,13 @@
             transform: translateY(-50%);
         }
         .ticket-notch-l { left: -10px; }
+        @keyframes stamp-drop {
+            0% { transform: scale(2.4) rotate(28deg); opacity: 0; }
+            55% { transform: scale(0.92) rotate(10deg); opacity: 1; }
+            75% { transform: scale(1.06) rotate(13deg); }
+            100% { transform: scale(1) rotate(12deg); opacity: 1; }
+        }
+        .stamp-anim { animation: stamp-drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
         .ticket-notch-r { right: -10px; }
 
         /* 隱藏捲軸但保留滾動 */
@@ -340,7 +347,7 @@
                         </p>
                         <h2 id="res-title" class="font-serif-tc text-2xl sm:text-[26px] font-bold text-stone-900 mt-1.5 leading-snug"></h2>
                     </div>
-                    <div class="shrink-0 w-14 h-14 rounded-full border-2 border-red-700/70 flex flex-col items-center justify-center text-red-800/80 rotate-12 bg-red-50/40">
+                    <div id="res-stamp" class="shrink-0 w-14 h-14 rounded-full border-2 border-red-700/70 flex flex-col items-center justify-center text-red-800/80 rotate-12 bg-red-50/40 opacity-0">
                         <span class="text-[10px] font-bold tracking-widest">訖</span>
                         <span class="text-[11px] font-serif-tc font-bold">17:32</span>
                     </div>
@@ -444,7 +451,7 @@
             intro_2: 'videos/intro_2.mp4',
             hillside_moving: 'videos/hillside.mp4',
             redbean_stall: 'videos/redbean_stall.mp4',
-            redbean_stall_xiaoyu: 'videos/redbean_stall.mp4',
+            redbean_stall_xiaoyu: 'videos/redbean_stall_xiaoyu.mp4',
             terminal_platform: 'videos/terminal_wave.mp4',
             office: 'videos/office.mp4',
             crossing_moving: 'videos/crossing.mp4'
@@ -493,7 +500,22 @@
                 if (this.masterGain && this.ctx) {
                     this.masterGain.gain.setTargetAtTime(this.enabled ? 0.85 : 0, this.ctx.currentTime, 0.08);
                 }
+                if (this.bgmAudio) this.bgmAudio.volume = this.enabled ? 0.5 : 0;
                 return this.enabled;
+            }
+
+            // 廣播時壓低環境聲（ducking），結束後回復
+            duck() {
+                if (this.masterGain && this.ctx && this.enabled) {
+                    this.masterGain.gain.setTargetAtTime(0.22, this.ctx.currentTime, 0.25);
+                }
+                if (this.bgmAudio) this.bgmAudio.volume = 0.12;
+            }
+            unduck() {
+                if (this.masterGain && this.ctx && this.enabled) {
+                    this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.4);
+                }
+                if (this.bgmAudio) this.bgmAudio.volume = this.enabled ? 0.5 : 0;
             }
 
             // 輕柔按鈕點擊音
@@ -1166,46 +1188,124 @@
                 });
             }
 
-            // 黃昏電鋼琴和弦背景樂
+            // 真實鋼琴＋大提琴取樣背景樂（audio/bgm.mp3 循環；檔案不存在時退回下方生成式合成）
             startBgm() {
+                if (this.bgmAudio || this.bgmTimer) return;
+                this.init();
+                const a = new Audio('audio/bgm.mp3');
+                a.loop = true;
+                a.preload = 'auto';
+                a.volume = 0;
+                this.bgmAudio = a;
+                a.addEventListener('error', () => { this.bgmAudio = null; this.startSynthBgm(); }, { once: true });
+                const pr = a.play();
+                if (pr && pr.catch) pr.catch(() => { this.bgmAudio = null; this.startSynthBgm(); });
+                // 緩緩淡入
+                let v = 0;
+                const fade = setInterval(() => {
+                    if (!this.bgmAudio) { clearInterval(fade); return; }
+                    v = Math.min(0.5, v + 0.02);
+                    a.volume = this.enabled ? v : 0;
+                    if (v >= 0.5) clearInterval(fade);
+                }, 200);
+            }
+
+            // 黃昏生成式背景樂（備援）：八小節和弦進行 + 低音根音 + 稀疏五聲音階旋律 + 偶爾鈴聲
+            // 每輪旋律由隨機漫步生成，不會逐字重複；整體音量刻意壓低，只做氛圍
+            startSynthBgm() {
                 if (this.bgmTimer) return;
                 this.init();
                 if (!this.ctx) return;
-                const chords = [
-                    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-                    [220.00, 261.63, 329.63, 392.00], // Am7
-                    [174.61, 220.00, 261.63, 329.63], // Fmaj7
-                    [196.00, 246.94, 293.66, 392.00]  // G6
+                const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+                // 每小節：[根音 midi, 和弦音 midi[]]（Cmaj9 Am9 Fmaj9 G6/9 Em7 Am7 Dm9 G13）
+                const bars = [
+                    [48, [60, 64, 67, 71, 74]],
+                    [45, [57, 60, 64, 67, 71]],
+                    [41, [53, 57, 60, 64, 67]],
+                    [43, [55, 59, 62, 64, 69]],
+                    [40, [52, 55, 59, 62, 66]],
+                    [45, [57, 60, 64, 67, 71]],
+                    [38, [50, 53, 57, 60, 64]],
+                    [43, [55, 59, 62, 65, 69]]
                 ];
-                let idx = 0;
-                const playChord = () => {
-                    if (!this.enabled || !this.ctx) return;
-                    const now = this.ctx.currentTime;
-                    const chord = chords[idx % chords.length];
-                    idx++;
-                    chord.forEach((freq, i) => {
-                        const osc = this.ctx.createOscillator();
-                        const g = this.ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.value = freq;
-                        const t = now + i * 0.06;
-                        g.gain.setValueAtTime(0.001, t);
-                        g.gain.linearRampToValueAtTime(0.026, t + 0.35);
-                        g.gain.exponentialRampToValueAtTime(0.001, t + 3.8);
-                        osc.connect(g);
-                        g.connect(this.masterGain);
-                        osc.start(t);
-                        osc.stop(t + 4.0);
-                    });
+                const scale = [72, 74, 76, 79, 81, 84, 86, 88]; // C 大調五聲（高音區）
+                let barIdx = 0;
+                let melodyPos = 3;
+                const tone = (freq, t, dur, vol, type = 'sine', attack = 0.02) => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.value = freq;
+                    g.gain.setValueAtTime(0.001, t);
+                    g.gain.linearRampToValueAtTime(vol, t + attack);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                    osc.connect(g);
+                    g.connect(this.masterGain);
+                    osc.start(t);
+                    osc.stop(t + dur + 0.05);
                 };
-                playChord();
-                this.bgmTimer = setInterval(playChord, 4200);
+                const playBar = () => {
+                    if (!this.enabled || !this.ctx) return;
+                    const now = this.ctx.currentTime + 0.05;
+                    const [root, chord] = bars[barIdx % bars.length];
+                    const isLastOfPhrase = (barIdx % 4 === 3);
+                    barIdx++;
+                    // 低音根音（小節頭 + 中段輕點五度）
+                    tone(mf(root), now, 4.6, 0.045, 'triangle', 0.4);
+                    tone(mf(root + 7), now + 2.4, 2.0, 0.018, 'triangle', 0.3);
+                    // 和弦鋪底：雙振盪器微失諧，緩入緩出
+                    chord.forEach((m, i) => {
+                        const t = now + i * 0.09;
+                        [-4, 4].forEach(det => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            const lp = this.ctx.createBiquadFilter();
+                            osc.type = 'sine';
+                            osc.frequency.value = mf(m);
+                            osc.detune.value = det;
+                            lp.type = 'lowpass';
+                            lp.frequency.value = 1400;
+                            g.gain.setValueAtTime(0.001, t);
+                            g.gain.linearRampToValueAtTime(0.013, t + 1.1);
+                            g.gain.exponentialRampToValueAtTime(0.001, t + 4.7);
+                            osc.connect(lp);
+                            lp.connect(g);
+                            g.connect(this.masterGain);
+                            osc.start(t);
+                            osc.stop(t + 4.8);
+                        });
+                    });
+                    // 稀疏旋律：每小節 2–4 個音，隨機漫步，句尾留白
+                    const notes = isLastOfPhrase ? 2 : 2 + Math.floor(Math.random() * 3);
+                    let t = now + 0.3 + Math.random() * 0.5;
+                    for (let n = 0; n < notes; n++) {
+                        melodyPos += [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
+                        melodyPos = Math.max(0, Math.min(scale.length - 1, melodyPos));
+                        const m = scale[melodyPos];
+                        tone(mf(m), t, 1.6, 0.035, 'sine', 0.015);
+                        tone(mf(m) * 2, t, 0.8, 0.008, 'triangle', 0.01);
+                        t += 0.9 + Math.random() * 0.9;
+                        if (t > now + 4.2) break;
+                    }
+                    // 偶爾一聲遠處鈴聲（約每四小節一次）
+                    if (Math.random() < 0.28) {
+                        const bt = now + 1 + Math.random() * 2.6;
+                        tone(mf(88), bt, 2.6, 0.012, 'sine', 0.005);
+                        tone(mf(88) * 2.76, bt, 1.2, 0.004, 'sine', 0.005);
+                    }
+                };
+                playBar();
+                this.bgmTimer = setInterval(playBar, 4800);
             }
 
             stopBgm() {
                 if (this.bgmTimer) {
                     clearInterval(this.bgmTimer);
                     this.bgmTimer = null;
+                }
+                if (this.bgmAudio) {
+                    try { this.bgmAudio.pause(); } catch (e) {}
+                    this.bgmAudio = null;
                 }
             }
         }
@@ -1218,6 +1318,7 @@
             if (currentAnnouncement) {
                 try { currentAnnouncement.pause(); currentAnnouncement.currentTime = 0; } catch (e) {}
                 currentAnnouncement = null;
+                sound.unduck();
             }
         }
         function playAnnouncement(name) {
@@ -1228,10 +1329,11 @@
                 a.preload = 'auto';
                 a.volume = 0.95;
                 currentAnnouncement = a;
-                a.addEventListener('error', () => { if (currentAnnouncement === a) currentAnnouncement = null; });
-                a.addEventListener('ended', () => { if (currentAnnouncement === a) currentAnnouncement = null; });
+                a.addEventListener('error', () => { if (currentAnnouncement === a) { currentAnnouncement = null; sound.unduck(); } });
+                a.addEventListener('ended', () => { if (currentAnnouncement === a) { currentAnnouncement = null; sound.unduck(); } });
+                sound.duck();
                 const pr = a.play();
-                if (pr && pr.catch) pr.catch(() => { if (currentAnnouncement === a) currentAnnouncement = null; });
+                if (pr && pr.catch) pr.catch(() => { if (currentAnnouncement === a) { currentAnnouncement = null; sound.unduck(); } });
             } catch (e) { currentAnnouncement = null; }
         }
 
@@ -1863,12 +1965,18 @@
             $('hud-location').classList.remove('opacity-0');
         }
 
-        function attachVideoIfAvailable(container, key) {
+        const preloadedVideos = {};
+        function posterFor(videoSrc) {
+            const name = videoSrc.split('/').pop().replace(/\.mp4$/, '');
+            return 'images/poster_' + name + '.jpg';
+        }
+        function getPreloadedVideo(key) {
             const videoSrc = VIDEO_MAP[key];
-            if (!videoSrc) return;
-
+            if (!videoSrc) return null;
+            if (preloadedVideos[key]) return preloadedVideos[key];
             const vid = document.createElement('video');
             vid.src = videoSrc;
+            vid.poster = posterFor(videoSrc);
             vid.muted = true;
             vid.loop = true;
             vid.autoplay = true;
@@ -1878,55 +1986,88 @@
             vid.setAttribute('webkit-playsinline', '');
             vid.preload = 'auto';
             vid.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 z-[6] pointer-events-none';
+            preloadedVideos[key] = vid;
+            vid.load();
+            return vid;
+        }
+        function preloadAllVideos() {
+            Object.keys(VIDEO_MAP).forEach((key, i) => {
+                setTimeout(() => getPreloadedVideo(key), i * 250);
+            });
+        }
 
-            vid.addEventListener('loadeddata', () => {
+        function attachVideoIfAvailable(container, key, onFail) {
+            const vid = getPreloadedVideo(key);
+            if (!vid) { if (onFail) onFail(); return; }
+            let settled = false;
+            const show = () => {
+                if (settled) return;
+                settled = true;
                 vid.play().catch(() => {});
                 vid.classList.remove('opacity-0');
                 vid.classList.add('opacity-100');
-            });
-            vid.addEventListener('error', () => {
+            };
+            const fail = () => {
+                if (settled) return;
+                settled = true;
                 vid.remove();
-            });
+                delete preloadedVideos[key];
+                if (onFail) onFail();
+            };
+            if (vid.readyState >= 2) {
+                container.appendChild(vid);
+                requestAnimationFrame(show);
+            } else {
+                vid.addEventListener('loadeddata', show, { once: true });
+                vid.addEventListener('error', fail, { once: true });
+                container.appendChild(vid);
+                setTimeout(() => { if (!settled && vid.readyState < 2) fail(); }, 4000);
+            }
+        }
 
-            container.appendChild(vid);
+        function renderPosterPlaceholder(container, key) {
+            const videoSrc = VIDEO_MAP[key];
+            const ph = document.createElement('div');
+            ph.className = 'absolute inset-0 w-full h-full z-[1]';
+            ph.style.background = 'linear-gradient(180deg,#2c244b 0%,#a84c56 55%,#e88d5a 100%)';
+            container.appendChild(ph);
+            if (videoSrc) {
+                const img = new Image();
+                img.src = posterFor(videoSrc);
+                img.alt = '';
+                img.className = 'absolute inset-0 w-full h-full object-cover z-[2]';
+                img.onload = () => container.appendChild(img);
+            }
         }
 
         function renderVisualInto(container, key, enableKenBurns = true) {
             container.classList.add('relative');
-
-            if (key === 'hillside_moving') {
-                renderMovingHillsideWindow(container);
-                attachVideoIfAvailable(container, key);
-                return;
-            }
-            if (key === 'crossing_moving') {
-                renderMovingCrossingWindow(container);
-                attachVideoIfAvailable(container, key);
-                return;
-            }
-
-            const v = VISUALS[key] || VISUALS.intro_1;
             container.innerHTML = '';
 
-            // 1) 先渲染內建 SVG（零等待、零破圖）
-            const fallbackLayer = document.createElement('div');
-            fallbackLayer.className = `w-full h-full ${enableKenBurns ? 'animate-ken-burns' : ''}`;
-            fallbackLayer.innerHTML = v.svg;
-            container.appendChild(fallbackLayer);
+            const renderFallback = () => {
+                if (key === 'hillside_moving') { renderMovingHillsideWindow(container); return; }
+                if (key === 'crossing_moving') { renderMovingCrossingWindow(container); return; }
+                const v = VISUALS[key] || VISUALS.intro_1;
+                const fallbackLayer = document.createElement('div');
+                fallbackLayer.className = `absolute inset-0 w-full h-full z-[3] ${enableKenBurns ? 'animate-ken-burns' : ''}`;
+                fallbackLayer.innerHTML = v.svg;
+                container.appendChild(fallbackLayer);
+                if (v.img) {
+                    const img = new Image();
+                    img.src = v.img;
+                    img.alt = key;
+                    img.className = `absolute inset-0 w-full h-full object-cover z-[4] ${enableKenBurns ? 'animate-ken-burns' : ''}`;
+                    img.onload = () => container.appendChild(img);
+                }
+            };
 
-            // 2) 若有靜態插圖 images/*.jpg，載入後柔和疊加
-            if (v.img) {
-                const img = new Image();
-                img.src = v.img;
-                img.alt = key;
-                img.className = `absolute inset-0 w-full h-full object-cover z-[2] ${enableKenBurns ? 'animate-ken-burns' : ''}`;
-                img.onload = () => {
-                    container.appendChild(img);
-                };
+            if (VIDEO_MAP[key]) {
+                // 先顯示與影片同畫面的 poster，不再露出舊版 SVG；影片失敗才退回舊圖
+                renderPosterPlaceholder(container, key);
+                attachVideoIfAvailable(container, key, renderFallback);
+                return;
             }
-
-            // 3) 若有對應 MP4 動畫 videos/*.mp4，載入完成後自動靜音循環淡入於最上層
-            attachVideoIfAvailable(container, key);
+            renderFallback();
         }
 
         function setVisual(key, badgeText, onTram = false) {
@@ -2335,13 +2476,34 @@
                     ctx.fillStyle = 'rgba(240, 230, 222, 0.88)';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
                     // 細小水珠斑點，讓霧面讀起來是玻璃上的凝結水氣
-                    ctx.fillStyle = 'rgba(255, 252, 245, 0.55)';
-                    for (let i = 0; i < 260; i++) {
+                    for (let i = 0; i < 520; i++) {
                         const dx = Math.random() * canvas.width;
                         const dy = Math.random() * canvas.height;
-                        const dr = 0.6 + Math.random() * 1.7;
+                        const dr = 0.5 + Math.pow(Math.random(), 2) * 3.2;
+                        ctx.fillStyle = `rgba(255, 252, 245, ${0.25 + Math.random() * 0.45})`;
                         ctx.beginPath();
                         ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                        ctx.beginPath();
+                        ctx.arc(dx - dr * 0.3, dy - dr * 0.3, Math.max(0.3, dr * 0.35), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // 幾道凝結水珠滑落的濕痕
+                    ctx.strokeStyle = 'rgba(255, 252, 245, 0.35)';
+                    ctx.lineCap = 'round';
+                    for (let i = 0; i < 14; i++) {
+                        const sx = Math.random() * canvas.width;
+                        const sy = Math.random() * canvas.height * 0.5;
+                        const len = 24 + Math.random() * 70;
+                        ctx.lineWidth = 1 + Math.random() * 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy);
+                        ctx.quadraticCurveTo(sx + (Math.random() * 6 - 3), sy + len * 0.6, sx + (Math.random() * 4 - 2), sy + len);
+                        ctx.stroke();
+                        ctx.fillStyle = 'rgba(255,252,245,0.55)';
+                        ctx.beginPath();
+                        ctx.arc(sx, sy + len, 1.8 + Math.random() * 1.4, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 };
@@ -2364,10 +2526,26 @@
                     const rect = canvas.getBoundingClientRect();
                     const x = (clientX - rect.left) * (canvas.width / rect.width);
                     const y = (clientY - rect.top) * (canvas.height / rect.height);
+                    // 指尖邊緣的濕痕：先抹出一圈半透明水膜，再抹開中心
                     ctx.globalCompositeOperation = 'destination-out';
+                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 34, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(0,0,0,1)';
                     ctx.beginPath();
                     ctx.arc(x, y, 26, 0, Math.PI * 2);
                     ctx.fill();
+                    // 抹過處偶爾留下小水珠
+                    if (Math.random() < 0.5) {
+                        ctx.globalCompositeOperation = 'source-over';
+                        ctx.fillStyle = 'rgba(255,252,245,0.5)';
+                        const bx = x + (Math.random() * 44 - 22);
+                        const by = y + (Math.random() * 44 - 22);
+                        ctx.beginPath();
+                        ctx.arc(bx, by, 0.8 + Math.random() * 1.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
 
                     const now = Date.now();
                     if (now - lastSound > 110) {
@@ -2548,6 +2726,7 @@
                 // 紅豆餅特寫動畫（載入成功才在掰開時取代 SVG，失敗保留原圖）
                 const closeupVid = document.createElement('video');
                 closeupVid.src = 'videos/redbean_closeup.mp4';
+                closeupVid.poster = 'images/poster_redbean_closeup.jpg';
                 closeupVid.muted = true;
                 closeupVid.loop = true;
                 closeupVid.playsInline = true;
@@ -2855,6 +3034,17 @@
             fbBtn.classList.toggle('hidden', !(FEEDBACK_FORM_URL && FEEDBACK_FORM_URL.trim()));
 
             showScreen('result');
+            const stamp = $('res-stamp');
+            if (stamp) {
+                stamp.classList.remove('stamp-anim');
+                stamp.style.opacity = '0';
+                setTimeout(() => {
+                    stamp.style.opacity = '';
+                    void stamp.offsetWidth;
+                    stamp.classList.add('stamp-anim');
+                    if (sound.enabled) sound.playClick();
+                }, 650);
+            }
         }
 
         function copyShareText() {
@@ -2930,6 +3120,7 @@
         window.onload = function () {
             initDustParticles();
             renderVisualInto($('home-visual-box'), 'intro_1', true);
+            preloadAllVideos();
             try {
                 if (localStorage.getItem('twilight_tram_ep1_done') === '1') {
                     $('home-returning-hint').classList.remove('hidden');
