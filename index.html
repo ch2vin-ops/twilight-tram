@@ -253,7 +253,7 @@
         <section id="screen-home" class="w-full space-y-6 animate-fade-up">
             <!-- 封面視覺卡片 -->
             <div class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-slate-900">
-                <div id="home-visual-box" class="relative w-full h-full"></div>
+                <div id="home-visual-box" class="relative w-full h-full"><img src="images/poster_intro_1.jpg" alt="" class="absolute inset-0 w-full h-full object-cover"></div>
                 <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#191326] via-transparent to-black/20"></div>
                 <div class="absolute bottom-4 left-5 right-5 z-20 flex items-end justify-between">
                     <div>
@@ -271,7 +271,7 @@
                 <div class="space-y-2.5">
                     <p class="font-serif-tc text-base sm:text-lg text-amber-100">第一部曲・停下來的五分鐘</p>
                     <p class="text-xs sm:text-sm text-slate-100/90 leading-relaxed">
-                        這是一趟寫給下班後身心疲憊的你的互動小旅行。沿途你會透過幾個小小的身體覺察與五感微互動，暫時把未讀訊息放一邊——不用想太多，照平常的直覺選擇就好，抵達終點站時你會拿到一張屬於今晚的個人狀態乘車券。
+                        一趟五分鐘的黃昏電車。透過幾個小選擇，看看此刻的心比較靠近哪種狀態——是還在顧著別人、把自己收好，還是慢慢回到自己身上。抵達終點時，會拿到一張今晚的狀態乘車券。不用想太多，照直覺選就好。
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
                         <span class="px-2.5 py-1 rounded-full text-[11px] bg-black/25 text-amber-200/90 border border-white/10">⏱ 預計約 5 分鐘</span>
@@ -366,13 +366,13 @@
                 <!-- 自體心理學・今晚個人狀態長度表 -->
                 <div class="mt-5 p-4 rounded-2xl bg-amber-900/5 border border-amber-900/15 space-y-3">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的自體狀態光譜</p>
-                        <span class="text-[10px] text-stone-500">依沿途直覺與體感繪製</span>
+                        <p class="text-xs font-bold tracking-wider text-amber-950">✦ 今晚的心，比較靠近哪裡</p>
+                        <span class="text-[10px] text-stone-500">三種狀態的比例，依沿途選擇繪製</span>
                     </div>
                     <div class="space-y-2.5">
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
-                                <span>向外撐場・顧全他人（鏡映慣性）</span>
+                                <span>顧著別人、撐著場面<span class="block text-[10px] text-stone-500">今天的力氣，有多少花在照顧別人的感受上</span></span>
                                 <span id="val-care" class="font-mono font-semibold text-amber-900">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
@@ -381,7 +381,7 @@
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
-                                <span>內在防備・保留界線（保護殼）</span>
+                                <span>把自己收好、留一點距離<span class="block text-[10px] text-stone-500">累的時候，先退回安全的地方喘口氣</span></span>
                                 <span id="val-guard" class="font-mono font-semibold" style="color:#4a3b5c;">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
@@ -390,7 +390,7 @@
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px] text-stone-700 mb-1">
-                                <span>當下留白・五感歸位（核心自體鬆綁）</span>
+                                <span>回到自己、感覺當下<span class="block text-[10px] text-stone-500">能停下來，感覺風、光和食物的時刻</span></span>
                                 <span id="val-still" class="font-mono font-semibold" style="color:#7d8c5a;">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-amber-950/10 overflow-hidden">
@@ -1966,6 +1966,9 @@
         }
 
         const preloadedVideos = {};
+        // 有明確終點的片段（電車進站、終點揮手）：播一次停在最後一幀，不跳回起點造成倒帶感
+        // 其餘風景／微動片段已做首尾交叉淡化無縫循環，可安心 loop
+        const VIDEO_PLAY_ONCE = new Set(['intro_1', 'terminal_platform']);
         function posterFor(videoSrc) {
             const name = videoSrc.split('/').pop().replace(/\.mp4$/, '');
             return 'images/poster_' + name + '.jpg';
@@ -1978,7 +1981,7 @@
             vid.src = videoSrc;
             vid.poster = posterFor(videoSrc);
             vid.muted = true;
-            vid.loop = true;
+            vid.loop = !VIDEO_PLAY_ONCE.has(key);
             vid.autoplay = true;
             vid.playsInline = true;
             vid.setAttribute('muted', '');
@@ -2003,6 +2006,7 @@
             const show = () => {
                 if (settled) return;
                 settled = true;
+                if (vid.ended) vid.currentTime = 0;
                 vid.play().catch(() => {});
                 vid.classList.remove('opacity-0');
                 vid.classList.add('opacity-100');
@@ -2285,12 +2289,12 @@
             sound.startBgm();
             setProgress(14);
             setVisual('office', '🌇 17:29 · 世界安靜了一秒', false);
-            setNarrative('旁白', '17:29', '筆電螢幕闔上，刺眼的白光與通知聲戛然而止。\n\n先別急著起身收拾東西。停個幾秒，感覺一下你現在的身體——你的肩膀，是不是還偷偷聳著？');
+            setNarrative('旁白', '17:29', '筆電螢幕闔上，刺眼的白光與通知聲戛然而止。\n\n先別急著起身收拾東西。停個幾秒，感覺一下此刻的身體——肩膀，是不是還偷偷聳著？');
 
             const opts = [
                 { label: '真的耶，我現在放下來一點', type: 'still', reply: '肩膀往下沉了一公分，連帶著背好像也沒那麼緊了。' },
                 { label: '肩膀還好，但眉頭好像皺著', type: 'care', reply: '試著把眉心微微鬆開，今天真的撐太久了。' },
-                { label: '其實沒什麼感覺，就是很累', type: 'guard', reply: '累到連緊繃都麻木了，也是身體在提醒你該收工了。' }
+                { label: '其實沒什麼感覺，就是很累', type: 'guard', reply: '累到連緊繃都麻木了，也是身體在提醒著：該收工了。' }
             ];
 
             revealBottomArea(area => {
@@ -2311,7 +2315,7 @@
             setProgress(20);
             sound.startNatureAmbience(false);
             setVisual('intro_1', '🌇 17:30 · 走出大樓', false);
-            setNarrative('旁白', '17:30', '你起身背起包包，走出冷氣開得很強的大樓。傍晚微涼的風吹在臉上，天色已經轉成橘紫色。');
+            setNarrative('旁白', '17:30', '背起包包，走出冷氣開得很強的大樓。傍晚微涼的風吹在臉上，天色已經轉成橘紫色。');
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('走向車站月台 ▸', runDeparture2));
             }, 550);
@@ -2342,7 +2346,7 @@
             setProgress(34);
             sound.startRailLoop();
             setVisual('intro_2', '🚃 17:32 · 復古車廂', true);
-            setNarrative('旁白', '17:32', '車門滑上後，外頭城市的喧囂瞬間被隔絕。你瞥見月台的時鐘好像停在 17:32，列車駛進一段安靜得像時間暫停的黃昏裡。\n\n你靠窗坐下，斜對面坐著一個穿米色外套的女生，正安靜地望著窗外，沒有人打擾你。');
+            setNarrative('旁白', '17:32', '車門滑上後，外頭城市的喧囂瞬間被隔絕。瞥見月台的時鐘好像停在 17:32，列車駛進一段安靜得像時間暫停的黃昏裡。\n\n靠窗坐下，斜對面坐著一個穿米色外套的女生，正安靜地望著窗外，沒有人打擾。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('看向起霧的車窗 ▸', runAct1FogWindow));
@@ -2642,7 +2646,7 @@
                 {
                     type: 'still',
                     label: '吹著微涼的冷氣、聽著軌道聲，有點想打瞌睡',
-                    reply: '這代表你的身體終於覺得安全了，允許自己微微靠著窗邊放空一會兒吧。'
+                    reply: '這代表身體終於覺得安全了，允許自己微微靠著窗邊放空一會兒吧。'
                 },
                 {
                     type: 'guard',
@@ -2679,7 +2683,7 @@
             sound.startNatureAmbience(false);
             setVisual('intro_2', '🚉 山坡小站 · 停靠十五分鐘', false);
             setTimeout(() => playAnnouncement('crossing_wait'), 600);
-            setNarrative('車廂廣播', '17:39', '📢 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，你決定下車走走。');
+            setNarrative('車廂廣播', '17:39', '📢 「各位旅客您好，山坡小站到了。本列車將於本站辦理對向列車交會，預計停靠十五分鐘。欲下車透氣的旅客，請留意稍後的發車鈴聲。」\n\n車門緩緩滑開，一陣帶著木頭與晚風氣息的涼空氣吹進車廂。時間還很充裕，就下車走走吧。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('走下車門透透氣 ▸', runAct2RedBeanArrive));
@@ -2692,7 +2696,7 @@
             setProgress(62);
             sound.startNatureAmbience(true);
             setVisual('redbean_stall', '🌅 山坡小站 · 停靠十五分鐘', false);
-            setNarrative('旁白', '17:40', '你走下月台，傍晚的微風混著幾聲晚歸的鳥鳴拂過耳邊。\n\n車站屋簷下有個小木攤正在烤紅豆餅，剛出爐的麵糊與甜紅豆香氣飄了過來——你這才發現自己有點餓了。你站在攤子前看著烤盤上的紅豆與奶油口味，猶豫著要不要買，又怕吃太多等下晚餐吃不下。');
+            setNarrative('旁白', '17:40', '走下月台，傍晚的微風混著幾聲晚歸的鳥鳴拂過耳邊。\n\n車站屋簷下有個小木攤正在烤紅豆餅，剛出爐的麵糊與甜紅豆香氣飄了過來——這才發現自己有點餓了。站在攤子前看著烤盤上的紅豆與奶油口味，猶豫著要不要買，又怕吃太多等下晚餐吃不下。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('在攤子前猶豫了一下 ▸', runAct2XiaoYuAsk));
@@ -2702,7 +2706,7 @@
         function runAct2XiaoYuAsk() {
             setProgress(66);
             setVisual('redbean_stall_xiaoyu', '🌅 山坡小站 · 巧遇同車乘客', false);
-            setNarrative('米色外套的女生', '17:41', '就在你還在猶豫的時候，身旁傳來一個輕快的聲音。轉頭一看，是剛才坐在車廂斜對面、穿米色外套的女生。\n\n「那個……不好意思，紅豆跟奶油我都好想吃，但買兩個太多了，怕等下晚餐吃不下。你願意跟我分嗎？我們一人一半。」\n\n你有點訝異，但這個提議剛好解決了你剛剛的遲疑。');
+            setNarrative('米色外套的女生', '17:41', '就在猶豫的時候，身旁傳來一個輕快的聲音。轉頭一看，是剛才坐在車廂斜對面、穿米色外套的女生。\n\n「那個……不好意思，紅豆跟奶油我都好想吃，但買兩個太多了，怕等下晚餐吃不下。你願意跟我分嗎？我們一人一半。」\n\n有點訝異，但這個提議剛好解決了剛剛的遲疑。');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('「好啊，剛好我也在猶豫。」', runAct2RedBeanSplit));
@@ -2728,7 +2732,7 @@
                 closeupVid.src = 'videos/redbean_closeup.mp4';
                 closeupVid.poster = 'images/poster_redbean_closeup.jpg';
                 closeupVid.muted = true;
-                closeupVid.loop = true;
+                closeupVid.loop = false; // 掰開後停在最後一幀，不跳回完整紅豆餅
                 closeupVid.playsInline = true;
                 closeupVid.setAttribute('muted', '');
                 closeupVid.setAttribute('playsinline', '');
@@ -2782,7 +2786,7 @@
 
         function runAct2XiaoYuIntro() {
             setProgress(74);
-            setNarrative('小雨', '17:43', '她接過各半顆紅豆餅，用熟絡又自然的口吻笑著說：\n「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n你有點不好意思：「其實我剛剛也在猶豫。」\n她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
+            setNarrative('小雨', '17:43', '她接過各半顆紅豆餅，用熟絡又自然的口吻笑著說：\n「這班車每次開到這站都會停比較久。每次停下來聞到紅豆餅香，我都好想買，但一個人吃兩個又吃不完，還好今天有你，謝謝你啊。」\n\n有點不好意思：「其實我剛剛也在猶豫。」\n她笑著說：「哈哈，那剛好！啊，我叫小雨，你好啊。」');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('繼續 ▸', runAct2InnerReflection));
@@ -2791,7 +2795,7 @@
 
         function runAct2InnerReflection() {
             setProgress(78);
-            setNarrative('旁白', '17:44', '你心裡想，真是個好有熱情的人；反觀自己，好像被工作和生活壓得很重，下班之後常常都不想說話。\n\n小雨看著你咬下一口紅豆餅，輕輕笑了一下：\n「你是不是每次累到不想說話的時候，只要吃到熱的東西，眉頭就會稍微鬆開一點？」');
+            setNarrative('旁白', '17:44', '心裡想，真是個好有熱情的人；反觀自己，好像被工作和生活壓得很重，下班之後常常都不想說話。\n\n小雨看著咬下一口紅豆餅的樣子，輕輕笑了一下：\n「你是不是每次累到不想說話的時候，只要吃到熱的東西，眉頭就會稍微鬆開一點？」');
 
             revealBottomArea(area => {
                 area.appendChild(createContinueBtn('繼續 ▸', runAct2CoreQuestion));
@@ -2800,7 +2804,7 @@
 
         function runAct2CoreQuestion() {
             setProgress(82);
-            setNarrative('小雨', '17:45', '她吹了吹手裡溫熱的紅豆餅，望著慢慢暗下來的山坡問你：\n「我覺得啊，不用趕路、不用管手機的訊息，就這樣吹著晚風、聞著剛烤好的紅豆餅香氣，舌頭嚐到外皮微脆、裡面熱呼呼又甜甜的紅豆和奶油，那種感覺真的很棒，你覺得呢？」');
+            setNarrative('小雨', '17:45', '她吹了吹手裡溫熱的紅豆餅，望著慢慢暗下來的山坡問道：\n「我覺得啊，不用趕路、不用管手機的訊息，就這樣吹著晚風、聞著剛烤好的紅豆餅香氣，舌頭嚐到外皮微脆、裡面熱呼呼又甜甜的紅豆和奶油，那種感覺真的很棒，你覺得呢？」');
 
             const choices = [
                 {
@@ -2924,7 +2928,7 @@
             setProgress(94);
             sound.playDoorAction('open');
             setVisual('terminal_platform', '🚉 終點站 · 日常巷口月台', false);
-            setNarrative('小雨', '17:55', '車門滑開了。小雨沒有跟著起身，只是隔著車窗對你輕輕揮了揮手：\n\n「到站了喔。今晚回家先洗個熱水澡、好好休息吧。下次又覺得頭脹、心很躁的時候，傍晚五點半，這班車還是會開的。」');
+            setNarrative('小雨', '17:55', '車門滑開了。小雨沒有跟著起身，只是隔著車窗輕輕揮了揮手：\n\n「到站了喔。今晚回家先洗個熱水澡、好好休息吧。下次又覺得頭脹、心很躁的時候，傍晚五點半，這班車還是會開的。」');
 
             revealBottomArea(area => {
                 const card = document.createElement('div');
@@ -2973,7 +2977,7 @@
             const vid = document.createElement('video');
             vid.src = 'videos/terminal_wave.mp4';
             vid.muted = true;
-            vid.loop = true;
+            vid.loop = false; // 終點揮手播一次停格
             vid.autoplay = true;
             vid.playsInline = true;
             vid.setAttribute('muted', '');
@@ -3117,10 +3121,11 @@
             }
         });
 
+        // 首頁主畫面立即渲染（不等 window.onload），poster 先行、影片載入後淡入，避免黑畫面空檔
+        renderVisualInto($('home-visual-box'), 'intro_1', true);
+        preloadAllVideos();
         window.onload = function () {
             initDustParticles();
-            renderVisualInto($('home-visual-box'), 'intro_1', true);
-            preloadAllVideos();
             try {
                 if (localStorage.getItem('twilight_tram_ep1_done') === '1') {
                     $('home-returning-hint').classList.remove('hidden');
